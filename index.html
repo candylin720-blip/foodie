@@ -251,7 +251,7 @@
     .feedback-disclosure { margin: 0 auto 26px; max-width: 720px; border: 1px solid rgba(38,51,44,.06); border-radius: 16px; background: rgba(255,255,255,.68); }
     .feedback-disclosure > summary { padding: 13px 16px; color: var(--green); cursor: pointer; font-size: 13px; font-weight: 750; }
     .feedback-disclosure .feedback-panel { margin: 0; border: 0; border-top: 1px solid var(--line); box-shadow: none; }
-    .roulette-section { display: grid; justify-items: center; gap: 12px; margin: 0 0 21px; padding: 17px 18px 18px; border: 1px solid #d8e4d3; border-radius: 21px; background: radial-gradient(circle at 50% 18%, #fffdf1, #fff 68%); box-shadow: 0 8px 22px rgba(52,62,47,.055); }
+    .roulette-section { display: grid; justify-items: center; gap: 12px; margin: 20px 0 0; padding: 17px 18px 18px; border: 1px solid #d8e4d3; border-radius: 21px; background: radial-gradient(circle at 50% 18%, #fffdf1, #fff 68%); box-shadow: 0 8px 22px rgba(52,62,47,.055); }
     .roulette-section[hidden] { display: none !important; }
     .roulette-heading { text-align: center; }
     .roulette-heading h3 { margin: 0; color: var(--green-dark); font-size: 15px; }
@@ -504,9 +504,20 @@
           <span class="screen-step" id="resultsStepLabel">第 3 步／3・搜尋結果</span>
         </div>
         <div class="panel result-panel" id="resultPanel" aria-live="polite">
+          <div class="result-heading">
+            <div><h2 id="resultTitle">好吃的，正在等你</h2><p id="resultSubtitle">選好條件，Foodie 幫你挑。</p></div>
+            <span class="sparkle" aria-hidden="true">✦</span>
+          </div>
+          <div id="resultContent">
+            <div class="empty-state">
+              <div class="empty-illustration">🥢</div>
+              <h3>不用想太久，吃頓好的吧</h3>
+              <p>設定地點、口味和預算，我們一起找到今天的好選擇。</p>
+            </div>
+          </div>
           <section class="roulette-section" id="rouletteSection" hidden aria-labelledby="rouletteTitle">
             <div class="roulette-heading">
-              <h3 id="rouletteTitle">幸運轉盤</h3>
+              <h3 id="rouletteTitle">不知道吃什麼？交給命運。</h3>
             </div>
             <div class="roulette-layout">
               <div class="roulette-stage" aria-hidden="true">
@@ -515,7 +526,7 @@
               </div>
               <div class="roulette-controls">
                 <div id="soloRouletteControls" hidden>
-                    <button class="roulette-action" id="spinSoloButton" type="button">開始轉盤</button>
+                  <button class="roulette-action" id="spinSoloButton" type="button">開始轉盤</button>
                 </div>
                 <div id="groupNoRoom" hidden>
                   <p>共享聚餐才能一起投票</p>
@@ -537,17 +548,6 @@
               <p id="rouletteWinnerAddress"></p>
             </div>
           </section>
-          <div class="result-heading">
-            <div><h2 id="resultTitle">好吃的，正在等你</h2><p id="resultSubtitle">選好條件，Foodie 幫你挑。</p></div>
-            <span class="sparkle" aria-hidden="true">✦</span>
-          </div>
-          <div id="resultContent">
-            <div class="empty-state">
-              <div class="empty-illustration">🥢</div>
-              <h3>不用想太久，吃頓好的吧</h3>
-              <p>設定地點、口味和預算，我們一起找到今天的好選擇。</p>
-            </div>
-          </div>
           <p class="google-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>
           <p class="data-note">使用免費開放地圖資料；依口味標籤與距離排序。資料完整度因地區而異，價格、營業時段與忌口請再向店家確認。</p>
         </div>
@@ -600,6 +600,7 @@
         restaurantCount: 0,
         locationLabel: "",
         results: [],
+        visibleResultCount: 10,
         allResults: [],
         nextPageToken: "",
         searchParams: null,
@@ -1054,8 +1055,9 @@
       }
 
       function spinSoloWinner() {
-        if (!state.results.length || state.wheelSpinning) return;
-        const winner = state.results[Math.floor(Math.random() * state.results.length)];
+        const available = state.results.slice(0, state.visibleResultCount);
+        if (!available.length || state.wheelSpinning) return;
+        const winner = available[Math.floor(Math.random() * available.length)];
         state.localRouletteWinner = winner;
         spinWheelFor(winner, null);
       }
@@ -1070,15 +1072,24 @@
           $("resultContent").innerHTML = '<div class="no-results"><div class="emoji">🔎</div><h3>這個範圍沒有已標記的符合店家</h3><p>開放地圖資料可能尚未標記這類口味；可擴大範圍或調整條件。</p></div>' + more;
           return;
         }
-        const cards = state.results.map((restaurant, index) => restaurantCard(restaurant, index + 1)).join("");
-        const more = state.nextPageToken ? '<button class="load-more-button" id="loadMoreButton" type="button">載入更多店家</button>' : "";
+        const visibleResults = state.results.slice(0, state.visibleResultCount);
+        const cards = visibleResults.map((restaurant, index) => restaurantCard(restaurant, index + 1)).join("");
+        const more = state.results.length > state.visibleResultCount || state.nextPageToken
+          ? '<button class="load-more-button" id="loadMoreButton" type="button">載入更多店家</button>'
+          : "";
         $("resultContent").innerHTML = '<div class="ranked-list">' + cards + '</div>' + more;
         updateRouletteUi();
       }
 
       async function searchRestaurants(loadMore) {
         if (state.searching) return;
-        if (loadMore && (!state.nextPageToken || !state.searchParams)) return;
+        if (loadMore && !state.searchParams) return;
+        if (loadMore && state.results.length > state.visibleResultCount) {
+          state.visibleResultCount = Math.min(state.visibleResultCount + 10, state.results.length);
+          renderRestaurantResults();
+          return;
+        }
+        if (loadMore && !state.nextPageToken) return;
         const location = $("location").value.trim();
         if (!location) {
           showToast("先輸入想用餐的地點吧！");
@@ -1101,6 +1112,7 @@
         if (!loadMore) {
           state.results = [];
           state.allResults = [];
+          state.visibleResultCount = 10;
           state.nextPageToken = "";
           state.roomVotes = [];
           state.roomDraw = null;
@@ -1123,6 +1135,7 @@
         try {
           const response = await searchOpenMap(state.searchParams, loadMore ? state.nextPageToken : "");
           state.results = loadMore ? state.results.concat(response.restaurants) : response.restaurants;
+          if (loadMore) state.visibleResultCount += 10;
           state.nextPageToken = response.nextPageToken || "";
           if (state.mode === "group" && state.roomCode) {
             if (state.results.length > 40) state.results = state.results.slice(0, 40);
@@ -1343,16 +1356,20 @@
         const incomingResultSetId = String(data.resultSetId || "");
         const newResultSet = Boolean(incomingResultSetId && incomingResultSetId !== state.resultSetId);
         const oldVoteSignature = JSON.stringify(state.roomVotes);
+        const oldResultCount = state.results.length;
         const oldDrawRound = Number(state.roomDraw && state.roomDraw.round || 0);
         state.roomMembers = Array.isArray(data.members) ? data.members : [];
         if (incomingResultSetId) {
           state.resultSetId = incomingResultSetId;
           if (newResultSet) {
             state.results = Array.isArray(data.restaurants) ? data.restaurants.map((restaurant) => normalizeRestaurantAddress(restaurant, data.location || "")) : [];
+            state.visibleResultCount = 10;
             state.voteSelection = [];
             state.localRouletteWinner = null;
             state.lastAnimatedDrawRound = 0;
             state.roomDraw = null;
+          } else if (Array.isArray(data.restaurants) && data.restaurants.length > state.results.length) {
+            state.results = data.restaurants.map((restaurant) => normalizeRestaurantAddress(restaurant, data.location || ""));
           }
           state.nextPageToken = data.nextPageToken || "";
           state.roomVotes = Array.isArray(data.votes) ? data.votes : [];
@@ -1379,7 +1396,7 @@
           state.restaurantCount = state.results.length;
           renderRestaurantResults();
           showScreen("results");
-        } else if (state.results.length && oldVoteSignature !== JSON.stringify(state.roomVotes) && !$("resultsScreen").hidden) {
+        } else if (state.results.length && (oldVoteSignature !== JSON.stringify(state.roomVotes) || oldResultCount !== state.results.length) && !$("resultsScreen").hidden) {
           renderRestaurantResults();
         }
         if (state.roomDraw && Number(state.roomDraw.round || 0) > oldDrawRound) maybeAnimateSharedDraw();
@@ -1470,6 +1487,7 @@
         state.joinMode = false;
         state.mode = "group";
         state.results = [];
+        state.visibleResultCount = 10;
         state.nextPageToken = "";
         state.searchParams = null;
         state.resultSetId = "";
