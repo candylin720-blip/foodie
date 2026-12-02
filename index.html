@@ -374,12 +374,6 @@
         "泰式": ["thai", "泰式", "泰國"],
         "中式": ["chinese", "中式", "中華", "中國"]
       };
-      const openMapEndpoints = [
-        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-        "https://overpass.private.coffee/api/interpreter",
-        "https://ovp.dresel.systems/api-as/interpreter",
-        "https://overpass-api.de/api/interpreter"
-      ];
       const geocodeCache = new Map();
       let nextNominatimRequestAt = 0;
       let restaurants = [];
@@ -581,31 +575,6 @@
         return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(Math.max(0, 1 - value)));
       }
 
-      async function fetchOverpassPayload(endpoint, query, timeoutMs) {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), timeoutMs);
-        try {
-          const response = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-            body: "data=" + encodeURIComponent(query),
-            cache: "no-store",
-            signal: controller.signal
-          });
-          if (!response.ok) throw new Error("HTTP " + response.status);
-          const payload = await response.json();
-          if (!payload || !Array.isArray(payload.elements)) throw new Error("地圖資料格式不正確");
-          return payload;
-        } catch (error) {
-          if (controller.signal.aborted || (error && error.name === "AbortError")) {
-            throw new Error("地圖搜尋逾時（" + Math.ceil(timeoutMs / 1000) + " 秒）");
-          }
-          throw error;
-        } finally {
-          clearTimeout(timeout);
-        }
-      }
-
       async function geocodeLocation(location) {
         const coordinateMatch = String(location || "").match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
         if (coordinateMatch) {
@@ -654,71 +623,23 @@
         }
       }
 
-      async function searchOpenMap(searchParams) {
-        const geocoded = await geocodeLocation(searchParams.location);
-        const lat = Number(geocoded.lat), lon = Number(geocoded.lon);
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error("地點定位結果不正確，請重新輸入地點。");
-        const radius = Number(searchParams.radius) || 5;
-        const radiusMeters = radius * 1000;
-        const query = "[out:json][timeout:25];(nwr(around:" + radiusMeters + "," + lat + "," + lon + ")[\"amenity\"~\"^(restaurant|fast_food|cafe|food_court|ice_cream)$\"][\"name\"];nwr(around:" + radiusMeters + "," + lat + "," + lon + ")[\"shop\"~\"^(bakery|deli|tea|confectionery)$\"][\"name\"];);out center tags;";
-        let payload = null;
-        const failures = [];
-        const searchDeadline = Date.now() + 60000;
-        for (const endpoint of openMapEndpoints) {
-          const remainingMs = searchDeadline - Date.now();
-          if (remainingMs <= 0) break;
-          try {
-            payload = await fetchOverpassPayload(endpoint, query, Math.min(27000, remainingMs));
-            break;
-          } catch (error) {
-            failures.push(error && error.message ? error.message : "連線失敗");
-          }
-        }
-        if (!payload) {
-          if (failures.some((message) => message.indexOf("地圖搜尋逾時") === 0)) {
-            throw new Error("免費地圖搜尋服務在 60 秒內沒有回應，可能正忙碌，請稍後再試。");
-          }
-          throw new Error("免費地圖搜尋服務暫時無法連線（" + failures.join("、") + "），請稍後再試。");
-        }
-
-        const seen = new Set();
-        const ranked = [];
-        payload.elements.forEach((element) => {
-          const tags = element.tags || {};
-          const name = tags["name:zh"] || tags["name:zh-Hant"] || tags.name || tags.brand;
-          const point = element.center || element;
-          if (!name || point.lat == null || point.lon == null) return;
-          const restaurantLat = Number(point.lat), restaurantLon = Number(point.lon);
-          const distance = distanceKm(lat, lon, restaurantLat, restaurantLon);
-          if (!Number.isFinite(distance) || distance > radius) return;
-          const identity = String(name).toLowerCase() + ":" + restaurantLat.toFixed(5) + ":" + restaurantLon.toFixed(5);
-          if (seen.has(identity)) return;
-          seen.add(identity);
-          const rawCuisine = String(tags.cuisine || tags.food || "");
-          const searchText = ["name", "name:zh", "name:zh-Hant", "name:ko", "name:en", "brand", "description", "cuisine", "food"]
-            .map((field) => tags[field] || "").join(" ");
-          const category = cuisineLabel(rawCuisine + " " + searchText);
-          const address = tags["addr:full"] || [tags["addr:city"], tags["addr:district"] || tags["addr:suburb"], tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join("");
-          const restaurant = {
-            id: String(element.type || "poi") + "/" + String(element.id || ""),
-            name: String(name),
-            cuisine: category.label,
-            cuisineTags: rawCuisine.split(";").map((part) => part.trim()).filter(Boolean),
-            area: String(tags["addr:suburb"] || tags["addr:district"] || tags["addr:city_district"] || tags["addr:city"] || searchParams.location),
-            address: String(address),
-            distance: Math.round(distance * 10) / 10,
-            emoji: category.emoji,
-            searchText: searchText,
-            openingHours: String(tags.opening_hours || "")
-          };
-          const matches = cuisineMatchCount(restaurant, searchParams.cuisines || []);
-          if (searchParams.cuisines.length && matches === 0) return;
-          ranked.push({ matches: matches, restaurant: restaurant });
+      async function searchOpenMap(searchParams, pageToken) {
+        const geocoded = searchParams.geocoded || await geocodeLocation(searchParams.location);
+        searchParams.geocoded = geocoded;
+        const response = await apiRequest("/api/restaurants", {
+          method: "POST",
+          body: JSON.stringify({
+            location: geocoded.lat + ", " + geocoded.lon,
+            radius: searchParams.radius,
+            cuisines: searchParams.cuisines || [],
+            pageToken: String(pageToken || "")
+          })
         });
-        ranked.sort((a, b) => b.matches - a.matches || a.restaurant.distance - b.restaurant.distance || a.restaurant.name.localeCompare(b.restaurant.name, "zh-Hant"));
+        if (!response || !Array.isArray(response.restaurants)) throw new Error("店家搜尋回應格式不正確，請稍後再試。");
         return {
-          restaurants: ranked.map((item) => item.restaurant),
-          locationLabel: geocoded.label || searchParams.location
+          restaurants: response.restaurants,
+          nextPageToken: response.nextPageToken || "",
+          locationLabel: geocoded.label || response.locationLabel || searchParams.location
         };
       }
 
@@ -788,19 +709,10 @@
         }
 
         try {
-          if (loadMore) {
-            const offset = Number(state.nextPageToken) || state.results.length;
-            const incoming = state.allResults.slice(offset, offset + 20);
-            state.results = state.results.concat(incoming);
-            const nextOffset = offset + incoming.length;
-            state.nextPageToken = nextOffset < state.allResults.length ? String(nextOffset) : "";
-          } else {
-            const response = await searchOpenMap(state.searchParams);
-            state.allResults = response.restaurants;
-            state.results = state.allResults.slice(0, 20);
-            state.nextPageToken = state.results.length < state.allResults.length ? String(state.results.length) : "";
-            state.locationLabel = response.locationLabel || state.searchParams.location;
-          }
+          const response = await searchOpenMap(state.searchParams, loadMore ? state.nextPageToken : "");
+          state.results = loadMore ? state.results.concat(response.restaurants) : response.restaurants;
+          state.nextPageToken = response.nextPageToken || "";
+          state.locationLabel = response.locationLabel || state.searchParams.location;
           state.restaurantCount = state.results.length;
           renderRestaurantResults();
         } catch (error) {
