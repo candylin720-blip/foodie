@@ -1,5 +1,7 @@
 const FOODIE_ROOM_TTL_MS = 24 * 60 * 60 * 1000;
 const FOODIE_MEMBER_TTL_MS = 90 * 1000;
+const FOODIE_ROOM_RESULTS_LIMIT = 40;
+const FOODIE_ROOM_RESULTS_CHUNK_SIZE = 4;
 const FOODIE_ROOM_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const FOODIE_FEEDBACK_CATEGORIES = ["使用體驗", "店家資訊", "功能建議", "其他"];
 const FOODIE_SHEET_PROPERTY = "FOODIE_FEEDBACK_SHEET_ID";
@@ -64,7 +66,7 @@ function initializeFoodie() {
 }
 
 function foodieRead_(path, payload, params) {
-  if (path === "/api/info") return { restaurantSource: "OpenStreetMap", feedbackSource: "Google Sheets" };
+  if (path === "/api/info") return { restaurantSource: "OpenStreetMap", feedbackSource: "Google Sheets", roomVoting: true };
   if (path === "/api/restaurants") return foodieSearch_(payload);
   if (path === "/api/geocode") {
     const location = foodieClean_(payload.location, 160);
@@ -88,6 +90,14 @@ function foodieRead_(path, payload, params) {
 function foodieWrite_(path, body) {
   if (path === "/api/feedback") return foodieAppendFeedback_(body);
   if (path === "/api/rooms") return foodieCreateRoom_(body);
+
+  const roomActionMatch = path.match(/^\/api\/rooms\/([A-Z0-9]{6,12})\/(results|votes|draw)$/i);
+  if (roomActionMatch) {
+    const code = roomActionMatch[1].toUpperCase();
+    if (roomActionMatch[2] === "results") return foodieSaveRoomResults_(code, body);
+    if (roomActionMatch[2] === "votes") return foodieSaveRoomVote_(code, body);
+    if (roomActionMatch[2] === "draw") return foodieDrawRoom_(code, body);
+  }
 
   const memberMatch = path.match(/^\/api\/rooms\/([A-Z0-9]{6,12})\/members$/i);
   if (memberMatch) return foodieSaveMember_(memberMatch[1].toUpperCase(), body);
@@ -183,6 +193,12 @@ function foodieGetRoom_(code) {
   if (!raw) return null;
   const room = JSON.parse(raw);
   if (Date.now() - Number(room.updatedAt || room.createdAt) > FOODIE_ROOM_TTL_MS) return null;
+  const shared = foodieReadRoomSharedData_(code);
+  room.resultSetId = shared.resultSetId;
+  room.restaurants = shared.restaurants;
+  room.votes = shared.votes;
+  room.draw = shared.draw;
+  room.nextPageToken = shared.nextPageToken;
   return room;
 }
 
@@ -191,15 +207,203 @@ function foodiePublicRoom_(room) {
   const members = Object.keys(room.members || {}).map(function (id) { return room.members[id]; })
     .filter(function (member) { return now - Number(member.updatedAt || now) <= FOODIE_MEMBER_TTL_MS; })
     .sort(function (a, b) { return Number(a.joinedAt) - Number(b.joinedAt); });
+  const activeMemberIds = {};
+  members.forEach(function (member) { activeMemberIds[member.memberId] = true; });
+  const votes = (room.votes || []).filter(function (vote) { return activeMemberIds[vote.memberId]; });
   return {
     code: room.code,
     location: room.location,
     radius: room.radius,
     mealPeriod: room.mealPeriod,
     createdAt: room.createdAt,
-    members: members
+    members: members,
+    resultSetId: room.resultSetId || "",
+    restaurants: room.restaurants || [],
+    votes: votes,
+    draw: room.draw || null,
+    nextPageToken: room.nextPageToken || ""
   };
 }
+
+function foodieSaveRoomResults_(code, body) {
+  const memberId = foodieClean_(body.memberId, 80);
+  if (!Array.isArray(body.restaurants)) throw new Error("店家清單格式不正確。");
+  const restaurants = [];
+  const seen = {};
+  body.restaurants.slice(0, FOODIE_ROOM_RESULTS_LIMIT).forEach(function (restaurant) {
+    if (!restaurant || typeof restaurant !== "object") return;
+    const id = foodieClean_(restaurant.id, 120);
+    const name = foodieClean_(restaurant.name, 120);
+    if (!id || !name || seen[id]) return;
+    seen[id] = true;
+    const distance = Number(restaurant.distance);
+    restaurants.push({
+      id: id,
+      name: name,
+      cuisine: foodieClean_(restaurant.cuisine, 30),
+      emoji: foodieClean_(restaurant.emoji, 12) || "🍽️",
+      distance: Number.isFinite(distance) ? Math.max(0, Math.min(distance, 1000)) : null,
+      area: foodieClean_(restaurant.area, 80),
+      address: foodieClean_(restaurant.address, 180)
+    });
+  });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const roomData = foodieRequireActiveRoomMember_(props, code, memberId);
+    const metaKey = foodieRoomResultsKey_(code);
+    let previous = {};
+    try { previous = JSON.parse(props.getProperty(metaKey) || "{}"); } catch (error) { previous = {}; }
+    const resultSetId = Utilities.getUuid();
+    const chunkCount = Math.ceil(restaurants.length / FOODIE_ROOM_RESULTS_CHUNK_SIZE);
+    for (let index = 0; index < chunkCount; index++) {
+      const start = index * FOODIE_ROOM_RESULTS_CHUNK_SIZE;
+      props.setProperty(foodieRoomResultsChunkKey_(code, resultSetId, index), JSON.stringify(restaurants.slice(start, start + FOODIE_ROOM_RESULTS_CHUNK_SIZE)));
+    }
+    props.setProperty(metaKey, JSON.stringify({ resultSetId: resultSetId, count: restaurants.length, chunkCount: chunkCount, nextPageToken: foodieClean_(body.nextPageToken, 40), updatedAt: Date.now() }));
+    props.deleteProperty(foodieRoomVotesKey_(code));
+    roomData.room.updatedAt = Date.now();
+    props.setProperty(roomData.key, JSON.stringify(roomData.room));
+    foodieDeleteRoomResultChunks_(props, code, previous);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function foodieSaveRoomVote_(code, body) {
+  const memberId = foodieClean_(body.memberId, 80);
+  const resultSetId = foodieClean_(body.resultSetId, 80);
+  if (!Array.isArray(body.restaurantIds)) throw new Error("請先選擇想吃的店家。");
+  if (body.restaurantIds.length > 3) throw new Error("每人最多選 3 家店。");
+  const selectedIds = [];
+  body.restaurantIds.forEach(function (value) {
+    const id = foodieClean_(value, 120);
+    if (id && selectedIds.indexOf(id) < 0) selectedIds.push(id);
+  });
+  if (!selectedIds.length) throw new Error("請至少選 1 家想吃的店家。");
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const roomData = foodieRequireActiveRoomMember_(props, code, memberId);
+    const shared = foodieReadRoomSharedData_(code);
+    if (!shared.resultSetId || resultSetId !== shared.resultSetId) throw new Error("店家清單已更新，請重新選擇。");
+    const available = {};
+    shared.restaurants.forEach(function (restaurant) { available[restaurant.id] = true; });
+    if (selectedIds.some(function (id) { return !available[id]; })) throw new Error("選擇的店家不在目前清單中，請重新選擇。");
+
+    const votesKey = foodieRoomVotesKey_(code);
+    let voteData = {};
+    try { voteData = JSON.parse(props.getProperty(votesKey) || "{}"); } catch (error) { voteData = {}; }
+    if (voteData.resultSetId !== shared.resultSetId) voteData = { resultSetId: shared.resultSetId, ballots: {}, draw: null };
+    voteData.ballots = voteData.ballots || {};
+    const member = roomData.room.members[memberId];
+    voteData.ballots[memberId] = {
+      memberId: memberId,
+      name: foodieClean_(member.name, 24) || "用餐者",
+      restaurantIds: selectedIds,
+      updatedAt: Date.now()
+    };
+    voteData.draw = null;
+    props.setProperty(votesKey, JSON.stringify(voteData));
+    roomData.room.updatedAt = Date.now();
+    props.setProperty(roomData.key, JSON.stringify(roomData.room));
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function foodieDrawRoom_(code, body) {
+  const memberId = foodieClean_(body.memberId, 80);
+  const resultSetId = foodieClean_(body.resultSetId, 80);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const roomData = foodieRequireActiveRoomMember_(props, code, memberId);
+    const shared = foodieReadRoomSharedData_(code);
+    if (!shared.resultSetId || resultSetId !== shared.resultSetId) throw new Error("店家清單已更新，請重新整理結果。");
+    const now = Date.now();
+    const activeMembers = Object.keys(roomData.room.members || {}).map(function (id) { return roomData.room.members[id]; })
+      .filter(function (member) { return now - Number(member.updatedAt || now) <= FOODIE_MEMBER_TTL_MS; });
+    const activeVotes = {};
+    shared.votes.forEach(function (vote) { activeVotes[vote.memberId] = vote; });
+    const missingVotes = activeMembers.filter(function (member) { return !activeVotes[member.memberId] || !activeVotes[member.memberId].restaurantIds.length; });
+    if (missingVotes.length) throw new Error("還有 " + missingVotes.length + " 位夥伴尚未送出選擇。");
+
+    const restaurantsById = {};
+    shared.restaurants.forEach(function (restaurant) { restaurantsById[restaurant.id] = restaurant; });
+    const votePool = [];
+    activeMembers.forEach(function (member) {
+      activeVotes[member.memberId].restaurantIds.forEach(function (id) {
+        if (restaurantsById[id]) votePool.push(id);
+      });
+    });
+    if (!votePool.length) throw new Error("目前沒有有效的店家票數，請重新投票。");
+    const winnerId = votePool[Math.floor(Math.random() * votePool.length)];
+    const voteData = {
+      resultSetId: shared.resultSetId,
+      ballots: {},
+      draw: { resultSetId: shared.resultSetId, round: Number(shared.draw && shared.draw.round || 0) + 1, winnerId: winnerId, drawnAt: now }
+    };
+    shared.votes.forEach(function (vote) { voteData.ballots[vote.memberId] = vote; });
+    props.setProperty(foodieRoomVotesKey_(code), JSON.stringify(voteData));
+    roomData.room.updatedAt = now;
+    props.setProperty(roomData.key, JSON.stringify(roomData.room));
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function foodieRequireActiveRoomMember_(props, code, memberId) {
+  if (!memberId) throw new Error("缺少參與者識別碼。");
+  const key = foodieRoomKey_(code);
+  const raw = props.getProperty(key);
+  if (!raw) throw new Error("找不到這個聚餐代碼，請確認代碼或重新建立聚餐。");
+  const room = JSON.parse(raw);
+  const now = Date.now();
+  if (now - Number(room.updatedAt || room.createdAt) > FOODIE_ROOM_TTL_MS) throw new Error("這個共享聚餐已過期，請重新建立。");
+  const member = room.members && room.members[memberId];
+  if (!member || now - Number(member.updatedAt || now) > FOODIE_MEMBER_TTL_MS) throw new Error("聚餐連線已逾時，請重新加入後再試。");
+  return { room: room, key: key };
+}
+
+function foodieReadRoomSharedData_(code) {
+  const props = PropertiesService.getScriptProperties();
+  let meta = {};
+  try { meta = JSON.parse(props.getProperty(foodieRoomResultsKey_(code)) || "{}"); } catch (error) { meta = {}; }
+  const restaurants = [];
+  for (let index = 0; index < Number(meta.chunkCount || 0); index++) {
+    try {
+      const chunk = JSON.parse(props.getProperty(foodieRoomResultsChunkKey_(code, meta.resultSetId, index)) || "[]");
+      if (Array.isArray(chunk)) restaurants.push.apply(restaurants, chunk);
+    } catch (error) { /* A missing chunk is ignored and clients can refresh the list. */ }
+  }
+  let voteData = {};
+  try { voteData = JSON.parse(props.getProperty(foodieRoomVotesKey_(code)) || "{}"); } catch (error) { voteData = {}; }
+  const ballots = voteData.ballots || {};
+  const votes = Object.keys(ballots).map(function (id) { return ballots[id]; })
+    .filter(function (vote) { return voteData.resultSetId === meta.resultSetId && vote && Array.isArray(vote.restaurantIds); });
+  const draw = voteData.resultSetId === meta.resultSetId ? voteData.draw || null : null;
+  return { resultSetId: meta.resultSetId || "", restaurants: restaurants, votes: votes, draw: draw, nextPageToken: meta.nextPageToken || "" };
+}
+
+function foodieDeleteRoomResultChunks_(props, code, meta) {
+  const setId = meta && meta.resultSetId;
+  const count = Number(meta && meta.chunkCount || 0);
+  if (!setId) return;
+  for (let index = 0; index < count; index++) props.deleteProperty(foodieRoomResultsChunkKey_(code, setId, index));
+}
+
+function foodieRoomResultsKey_(code) { return "room_" + code + "_results"; }
+function foodieRoomResultsChunkKey_(code, resultSetId, index) { return "room_" + code + "_results_" + resultSetId + "_" + index; }
+function foodieRoomVotesKey_(code) { return "room_" + code + "_votes"; }
 
 function foodieRoomKey_(code) {
   return "room_" + code;
