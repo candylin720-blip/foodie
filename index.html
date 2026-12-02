@@ -42,7 +42,7 @@
     .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 21px; letter-spacing: -.5px; }
     .brand-mark { width: 38px; height: 38px; border-radius: 14px; display: grid; place-items: center; background: var(--green); color: white; font-size: 20px; transform: rotate(-5deg); }
     .brand span:last-child { color: var(--green); }
-    .hero { display: block; padding: 0; margin: 0 0 22px; text-align: center; }
+    .hero { margin: 0; text-align: center; }
     h1 { margin: 12px 0 13px; font-size: clamp(38px, 5.2vw, 64px); line-height: 1.13; letter-spacing: -2.2px; }
     .app-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(310px, .92fr); align-items: start; gap: 22px; padding-bottom: 58px; }
     .panel { background: var(--paper); border: 1px solid rgba(38,51,44,.06); border-radius: var(--radius); box-shadow: var(--shadow); }
@@ -202,14 +202,22 @@
     .toast { position: fixed; z-index: 5; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 11px 17px; border-radius: 12px; color: white; background: #29382e; box-shadow: var(--shadow); font-size: 13px; transition: .2s ease; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     .page[hidden] { display: none !important; }
-    .home-screen { min-height: calc(100svh - 108px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 22px 0 42px; }
+    .home-screen { min-height: calc(100svh - 108px); display: flex; flex-direction: column; align-items: stretch; padding: 0 0 22px; }
+    .home-stage { position: relative; flex: 1; min-height: 460px; display: grid; place-items: center; width: 100%; }
+    .home-center { position: relative; z-index: 1; width: min(100%, 420px); display: grid; justify-items: center; gap: 20px; text-align: center; }
     .home-screen .hero h1 { margin: 0; font-size: clamp(40px, 6vw, 64px); }
-    .home-action { width: 100%; max-width: 420px; margin: 0 auto 30px; padding: 0; text-align: center; }
+    .home-action { width: 100%; margin: 0; text-align: center; }
     .home-start-button { width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 13px 20px; border: 0; border-radius: 17px; color: white; background: var(--green); box-shadow: 0 9px 20px rgba(65,106,80,.2); text-align: center; transition: .18s ease; }
     .home-start-button:hover { background: var(--green-dark); transform: translateY(-2px); }
     .home-start-button strong { font-size: 18px; }
     .home-start-button span { font-size: 20px; font-weight: 850; }
     .home-start-button .home-arrow { font-size: 28px; font-weight: 500; }
+    .hero-visual { position: absolute; inset: 0; pointer-events: none; }
+    .plate { position: absolute; top: 50%; right: 3%; width: 220px; height: 220px; display: grid; place-items: center; border: 13px solid white; border-radius: 50%; background: #f5d78d; box-shadow: 0 18px 45px rgba(154,116,42,.17), inset 0 0 0 2px #e9bd62; font-size: 100px; transform: translateY(-50%) rotate(-8deg); }
+    .float-note { position: absolute; padding: 11px 15px; border-radius: 16px; background: white; box-shadow: var(--shadow); font-size: 13px; font-weight: 700; }
+    .float-note.one { top: 15%; right: 17%; transform: rotate(5deg); }
+    .float-note.two { bottom: 13%; left: 8%; transform: rotate(-5deg); }
+    .float-note b { color: var(--orange); }
     .screen-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 12px; }
     .screen-step { color: var(--green); font-size: 11px; font-weight: 850; letter-spacing: .08em; }
     .screen-back { min-height: 36px; padding: 6px 11px; border: 1px solid #dfe8da; border-radius: 10px; color: var(--green); background: white; font-size: 12px; font-weight: 750; }
@@ -234,9 +242,8 @@
     .group-settings-exit { margin-top: 12px; text-align: right; }
     .person-self-label { color: var(--green-dark); font-size: 17px; font-weight: 850; }
     .results-screen .result-panel { max-width: 920px; margin: 0 auto 36px; }
-    .feedback-disclosure { width: min(100%, 420px); margin: 0 auto 26px; border: 1px solid rgba(38,51,44,.06); border-radius: 16px; background: rgba(255,255,255,.68); }
-    .feedback-disclosure > summary { padding: 11px 16px; color: var(--green); cursor: pointer; font-size: 13px; font-weight: 750; text-align: center; list-style: none; }
-    .feedback-disclosure > summary::-webkit-details-marker { display: none; }
+    .feedback-disclosure { width: min(100%, 720px); margin: 0 auto; border: 1px solid rgba(38,51,44,.06); border-radius: 16px; background: rgba(255,255,255,.68); }
+    .feedback-disclosure > summary { padding: 13px 16px; color: var(--green); cursor: pointer; font-size: 13px; font-weight: 750; }
     .feedback-disclosure .feedback-panel { margin: 0; border: 0; border-top: 1px solid var(--line); box-shadow: none; }
     .roulette-section { display: grid; justify-items: center; gap: 12px; margin: 20px 0 0; padding: 17px 18px 18px; border: 1px solid #d8e4d3; border-radius: 21px; background: radial-gradient(circle at 50% 18%, #fffdf1, #fff 68%); box-shadow: 0 8px 22px rgba(52,62,47,.055); }
     .roulette-section[hidden] { display: none !important; }
@@ -270,6 +277,9 @@
     .vote-status { padding: 9px 11px; border-radius: 10px; background: #f4f7f1; }
     @media (prefers-reduced-motion: reduce) { .roulette-wheel { transition: none; } }
     @media (max-width: 850px) {
+      .plate { top: 5%; right: 1%; width: 160px; height: 160px; border-width: 10px; font-size: 72px; transform: rotate(-8deg); }
+      .float-note.one { top: 18%; right: 8%; }
+      .float-note.two { left: 3%; }
       .app-grid { grid-template-columns: 1fr; }
       .result-panel { min-height: 375px; }
       .empty-state { min-height: 250px; }
@@ -277,9 +287,13 @@
     @media (max-width: 580px) {
       .shell { width: min(100% - 28px, 480px); }
       header { min-height: 68px; }
-      .home-screen { min-height: calc(100svh - 88px); padding: 16px 0 32px; }
-      .hero { margin-bottom: 19px; }
+      .home-screen { min-height: calc(100svh - 88px); padding: 0 0 20px; }
+      .home-stage { min-height: 390px; }
       .home-screen .hero h1 { font-size: 36px; letter-spacing: -.8px; }
+      .plate { top: 3%; right: -2%; width: 128px; height: 128px; border-width: 8px; font-size: 56px; transform: rotate(-8deg); }
+      .float-note { padding: 8px 10px; border-radius: 13px; font-size: 11px; }
+      .float-note.one { top: 21%; right: 0; }
+      .float-note.two { bottom: 10%; left: 0; }
       .app-grid { gap: 14px; padding-bottom: 35px; }
       .form-panel, .result-panel { padding: 19px; border-radius: 21px; }
       .section-head { align-items: center; flex-direction: row; }
@@ -297,7 +311,6 @@
       .feedback-panel { grid-template-columns: 1fr; gap: 14px; padding: 19px; border-radius: 21px; }
       .feedback-actions { align-items: stretch; flex-direction: column; }
       .feedback-submit { width: 100%; }
-      .home-action { margin-bottom: 25px; }
       .home-start-button { min-height: 60px; padding: 12px 15px; }
       .screen-toolbar { margin-top: 17px; }
       .settings-screen .form-panel { padding: 19px; }
@@ -324,16 +337,24 @@
 
     <main>
       <section class="page home-screen" id="homeScreen" aria-labelledby="homeTitle">
-        <section class="hero">
-          <h1 id="homeTitle">今天吃什麼？</h1>
-        </section>
-
-        <div class="home-action">
-          <button class="home-start-button" id="startButton" type="button"><strong>開始選擇</strong><span class="home-arrow" aria-hidden="true">→</span></button>
+        <div class="home-stage">
+          <div class="home-center">
+            <section class="hero">
+              <h1 id="homeTitle">今天吃什麼？</h1>
+            </section>
+            <div class="home-action">
+              <button class="home-start-button" id="startButton" type="button"><strong>開始選擇</strong><span class="home-arrow" aria-hidden="true">→</span></button>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="plate">🍜</div>
+            <div class="float-note one">選擇困難？<b>交給我！</b> ✨</div>
+            <div class="float-note two">附近好味道 <b>＋</b> 好心情</div>
+          </div>
         </div>
 
         <details class="feedback-disclosure">
-          <summary>回饋</summary>
+          <summary>想提供建議或回報問題？</summary>
           <section class="panel feedback-panel" aria-labelledby="feedbackTitle">
             <div class="feedback-copy">
               <h2 id="feedbackTitle">給 Foodie 一點回饋</h2>
