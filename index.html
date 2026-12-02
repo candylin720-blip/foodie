@@ -3,31 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#fff9f0">
+  <meta name="theme-color" content="#fff4e2">
   <script src="./api-config.js"></script>
   <title>Foodie｜今天吃什麼？</title>
   <style>
     :root {
-      --ink: #26332c;
-      --muted: #788078;
-      --cream: #fff9f0;
-      --paper: #ffffff;
-      --line: #eee9df;
-      --green: #416a50;
-      --green-dark: #31523d;
-      --green-soft: #edf4e9;
-      --orange: #ef8b55;
-      --orange-soft: #fff0e5;
-      --yellow: #f5cc62;
-      --shadow: 0 18px 55px rgba(52, 62, 47, .09);
-      --radius: 24px;
+      --ink: #49352d;
+      --muted: #887366;
+      --cream: #fff4e2;
+      --paper: #fffdf8;
+      --line: #f1dabb;
+      --green: #39764f;
+      --green-dark: #28603e;
+      --green-soft: #e8f2df;
+      --orange: #ef663d;
+      --orange-soft: #fff0df;
+      --yellow: #ffc947;
+      --shadow: 0 18px 48px rgba(140, 78, 39, .12);
+      --radius: 28px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       color: var(--ink);
       background:
-        radial-gradient(circle at 86% 5%, rgba(245,204,98,.18), transparent 24rem),
+        radial-gradient(ellipse at 4% 8%, rgba(236, 66, 48, .08), transparent 25rem),
+        radial-gradient(ellipse at 96% 12%, rgba(255, 201, 71, .18), transparent 27rem),
         var(--cream);
       font-family: "Avenir Next", "PingFang TC", "Microsoft JhengHei", sans-serif;
       line-height: 1.55;
@@ -202,29 +203,26 @@
     .toast { position: fixed; z-index: 5; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 11px 17px; border-radius: 12px; color: white; background: #29382e; box-shadow: var(--shadow); font-size: 13px; transition: .2s ease; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     .page[hidden] { display: none !important; }
-    .home-screen { min-height: calc(100svh - 108px); display: flex; flex-direction: column; align-items: stretch; padding: 0 0 22px; }
-    .home-stage { position: relative; flex: 1; min-height: 500px; display: grid; place-items: center; width: 100%; }
-    .home-center { position: relative; z-index: 1; width: min(100%, 470px); display: grid; justify-items: center; gap: 20px; padding: 34px 38px 38px; border: 2px solid #fff; border-radius: 30px; background: #fff; box-shadow: 0 0 0 1px rgba(38,51,44,.06), 0 22px 55px rgba(52,62,47,.13); text-align: center; }
-    .home-screen .hero h1 { margin: 0; font-size: clamp(40px, 6vw, 64px); }
-    .home-action { width: 100%; margin: 0; text-align: center; }
-    .home-start-button { width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 13px 20px; border: 0; border-radius: 17px; color: white; background: var(--green); box-shadow: 0 9px 20px rgba(65,106,80,.2); text-align: center; transition: .18s ease; }
-    .home-start-button:hover { background: var(--green-dark); transform: translateY(-2px); }
-    .home-start-button strong { font-size: 18px; }
-    .home-start-button span { font-size: 20px; font-weight: 850; }
-    .home-start-button .home-arrow { font-size: 28px; font-weight: 500; }
-    .hero-visual { position: absolute; z-index: 0; inset: 0; pointer-events: none; }
-    .plate { position: absolute; top: 50%; right: 11%; width: 390px; height: 390px; display: grid; place-items: center; border: 17px solid white; border-radius: 50%; background: #f5d78d; box-shadow: 0 18px 45px rgba(154,116,42,.17), inset 0 0 0 2px #e9bd62; font-size: 174px; transform: translateY(-50%) rotate(-8deg); }
-    .food-sticker { position: absolute; width: 112px; height: 104px; display: grid; align-content: center; justify-items: center; gap: 2px; border: 3px solid #fff; border-radius: 24px; box-shadow: 0 14px 28px rgba(52,62,47,.14); }
-    .food-sticker .food-emoji { font-size: 43px; line-height: 1.1; filter: drop-shadow(0 3px 2px rgba(52,62,47,.1)); }
-    .food-sticker small { color: #574d42; font-size: 11px; font-weight: 800; letter-spacing: .03em; }
-    .food-sticker.sushi { top: 14%; left: 8%; background: linear-gradient(145deg, #fff0e7, #ffd9c8); transform: rotate(-10deg); }
-    .food-sticker.burger { top: 13%; right: 7%; background: linear-gradient(145deg, #fff5d9, #ffdfa1); transform: rotate(8deg); }
-    .food-sticker.salad { top: 51%; left: 1%; width: 92px; height: 90px; border-radius: 22px; background: linear-gradient(145deg, #eff9df, #cae79b); transform: rotate(7deg); }
-    .food-sticker.pizza { bottom: 13%; left: 11%; background: linear-gradient(145deg, #fff0d8, #ffd59f); transform: rotate(7deg); }
-    .food-sticker.dessert { right: 11%; bottom: 13%; background: linear-gradient(145deg, #fff0f6, #f5cee0); transform: rotate(-8deg); }
-    .food-sparkle { position: absolute; color: #ef9e52; font-size: 26px; text-shadow: 0 2px 0 white; }
-    .food-sparkle.sparkle-one { top: 31%; left: 24%; }
-    .food-sparkle.sparkle-two { right: 25%; bottom: 26%; color: #e77e66; font-size: 20px; }
+    body.home-active .shell { width: 100%; }
+    body.home-active header, body.home-active footer { display: none; }
+    .home-screen { min-height: 100svh; display: grid; place-items: center; padding: 0; }
+    .home-stage { position: relative; width: min(100%, 100svh); aspect-ratio: 1268 / 1243; margin: 0 auto; overflow: visible; isolation: isolate; }
+    .home-cover-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    .home-center { position: absolute; z-index: 1; top: 34%; left: 50%; width: 68%; height: 36%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px 6%; border: 5px solid #fff; border-radius: 42% 45% 39% 44% / 32% 29% 34% 33%; background: rgba(255, 251, 239, .98); box-shadow: 0 16px 38px rgba(132, 71, 37, .12); text-align: center; transform: translateX(-50%); }
+    .home-screen .hero h1 { margin: 0; color: #d9342e; font-size: clamp(36px, 5vw, 64px); line-height: 1.15; letter-spacing: -.04em; text-shadow: 0 2px 0 rgba(255,255,255,.5); }
+    .home-action { width: 88%; margin: 0; text-align: center; }
+    .home-start-button { width: 100%; min-height: 70px; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 13px 20px; border: 0; border-radius: 999px; color: white; background: var(--green); box-shadow: 0 9px 0 #ffc947, 0 16px 26px rgba(43, 103, 64, .22); text-align: center; transition: .18s ease; }
+    .home-start-button:hover { background: var(--green-dark); transform: translateY(-2px); box-shadow: 0 11px 0 #ffc947, 0 20px 30px rgba(43, 103, 64, .22); }
+    .home-start-button strong { font-size: clamp(18px, 2.4vw, 27px); font-weight: 850; }
+    .home-start-button span { font-size: 28px; font-weight: 850; }
+    .home-start-button .home-arrow { font-size: 30px; font-weight: 500; }
+    .home-cover-art { user-select: none; pointer-events: none; }
+    .feedback-disclosure { position: absolute; z-index: 2; right: 5.5%; bottom: 2.2%; width: 89%; margin: 0; border: 1px solid rgba(227, 207, 174, .65); border-radius: 999px; background: rgba(255, 254, 249, .96); box-shadow: 0 7px 20px rgba(100, 64, 35, .06); }
+    .feedback-disclosure > summary { min-height: 52px; padding: 13px 24px; color: #39764f; cursor: pointer; font-size: clamp(12px, 1.35vw, 17px); font-weight: 800; list-style: disclosure-closed inside; }
+    .feedback-disclosure[open] { border-radius: 24px; }
+    .feedback-disclosure[open] > summary { border-bottom: 1px solid var(--line); }
+    .feedback-disclosure .feedback-panel { display: grid; grid-template-columns: .8fr 1.2fr; max-height: min(62svh, 520px); overflow-y: auto; margin: 0; padding: 22px; border: 0; border-radius: 0 0 24px 24px; background: #fffdf8; box-shadow: none; }
+    .feedback-disclosure .feedback-panel .feedback-copy h2 { color: #d9342e; }
     .screen-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 12px; }
     .screen-step { color: var(--green); font-size: 11px; font-weight: 850; letter-spacing: .08em; }
     .screen-back { min-height: 36px; padding: 6px 11px; border: 1px solid #dfe8da; border-radius: 10px; color: var(--green); background: white; font-size: 12px; font-weight: 750; }
@@ -249,9 +247,6 @@
     .group-settings-exit { margin-top: 12px; text-align: right; }
     .person-self-label { color: var(--green-dark); font-size: 17px; font-weight: 850; }
     .results-screen .result-panel { max-width: 920px; margin: 0 auto 36px; }
-    .feedback-disclosure { width: min(100%, 720px); margin: 0 auto; border: 1px solid rgba(38,51,44,.06); border-radius: 16px; background: rgba(255,255,255,.68); }
-    .feedback-disclosure > summary { padding: 13px 16px; color: var(--green); cursor: pointer; font-size: 13px; font-weight: 750; }
-    .feedback-disclosure .feedback-panel { margin: 0; border: 0; border-top: 1px solid var(--line); box-shadow: none; }
     .roulette-section { display: grid; justify-items: center; gap: 12px; margin: 20px 0 0; padding: 17px 18px 18px; border: 1px solid #d8e4d3; border-radius: 21px; background: radial-gradient(circle at 50% 18%, #fffdf1, #fff 68%); box-shadow: 0 8px 22px rgba(52,62,47,.055); }
     .roulette-section[hidden] { display: none !important; }
     .roulette-heading { text-align: center; }
@@ -284,16 +279,6 @@
     .vote-status { padding: 9px 11px; border-radius: 10px; background: #f4f7f1; }
     @media (prefers-reduced-motion: reduce) { .roulette-wheel { transition: none; } }
     @media (max-width: 850px) {
-      .home-center { width: min(100%, 440px); padding: 30px 28px 32px; }
-      .plate { top: 4%; right: 1%; width: 300px; height: 300px; border-width: 14px; font-size: 132px; transform: rotate(-8deg); }
-      .food-sticker { width: 98px; height: 92px; border-radius: 21px; }
-      .food-sticker .food-emoji { font-size: 38px; }
-      .food-sticker small { font-size: 10px; }
-      .food-sticker.sushi { top: 14%; left: 2%; }
-      .food-sticker.burger { top: 13%; right: 2%; }
-      .food-sticker.salad { top: 53%; left: 0; width: 80px; height: 78px; }
-      .food-sticker.pizza { bottom: 12%; left: 4%; }
-      .food-sticker.dessert { right: 4%; bottom: 12%; }
       .app-grid { grid-template-columns: 1fr; }
       .result-panel { min-height: 375px; }
       .empty-state { min-height: 250px; }
@@ -301,20 +286,15 @@
     @media (max-width: 580px) {
       .shell { width: min(100% - 28px, 480px); }
       header { min-height: 68px; }
-      .home-screen { min-height: calc(100svh - 88px); padding: 0 0 20px; }
-      .home-stage { min-height: 460px; }
-      .home-center { width: min(100%, 370px); padding: 27px 20px 29px; border-radius: 25px; }
-      .home-screen .hero h1 { font-size: 36px; letter-spacing: -.8px; }
-      .plate { top: 2%; right: 1%; width: 248px; height: 248px; border-width: 12px; font-size: 108px; transform: rotate(-8deg); }
-      .food-sticker { width: 72px; height: 72px; border-width: 2px; border-radius: 19px; }
-      .food-sticker .food-emoji { font-size: 30px; }
-      .food-sticker small { font-size: 9px; }
-      .food-sticker.sushi { top: 8%; left: 0; }
-      .food-sticker.burger { top: 8%; right: 0; }
-      .food-sticker.salad { top: 43%; left: -5px; width: 64px; height: 64px; }
-      .food-sticker.pizza { bottom: 7%; left: 0; }
-      .food-sticker.dessert { right: 0; bottom: 7%; }
-      .food-sparkle { font-size: 18px; }
+      body:not(.home-active) .shell { width: min(100% - 28px, 480px); }
+      body.home-active .home-stage { width: 100%; aspect-ratio: .92; }
+      body.home-active .home-center { top: 34%; width: 88%; height: 36%; gap: 12px; padding: 14px 7%; border-width: 4px; border-radius: 40% 43% 38% 42% / 31% 28% 32% 31%; }
+      body.home-active .home-screen .hero h1 { font-size: clamp(29px, 8.5vw, 38px); letter-spacing: -.06em; }
+      body.home-active .home-start-button { min-height: 54px; padding: 9px 13px; box-shadow: 0 6px 0 #ffc947, 0 11px 20px rgba(43, 103, 64, .2); }
+      body.home-active .home-start-button strong { font-size: 17px; }
+      body.home-active .home-start-button .home-arrow { font-size: 24px; }
+      body.home-active .feedback-disclosure > summary { min-height: 40px; padding: 8px 12px; font-size: 12px; }
+      body.home-active .feedback-disclosure .feedback-panel { grid-template-columns: 1fr; gap: 12px; max-height: 58svh; padding: 16px; }
       .app-grid { gap: 14px; padding-bottom: 35px; }
       .form-panel, .result-panel { padding: 19px; border-radius: 21px; }
       .section-head { align-items: center; flex-direction: row; }
@@ -332,14 +312,12 @@
       .feedback-panel { grid-template-columns: 1fr; gap: 14px; padding: 19px; border-radius: 21px; }
       .feedback-actions { align-items: stretch; flex-direction: column; }
       .feedback-submit { width: 100%; }
-      .home-start-button { min-height: 60px; padding: 12px 15px; }
       .screen-toolbar { margin-top: 17px; }
       .settings-screen .form-panel { padding: 19px; }
       .group-entry-screen .form-panel { padding: 20px; }
       .group-entry-code { grid-template-columns: 1fr; }
       .screen-intro { margin-bottom: 12px; }
       .results-screen .result-panel { min-height: 355px; }
-      .feedback-disclosure .feedback-panel { padding: 17px; }
       .roulette-section { padding: 15px 13px; }
       .roulette-layout { grid-template-columns: 1fr; gap: 12px; }
       .roulette-stage { width: 160px; height: 160px; }
@@ -348,9 +326,45 @@
       .roulette-actions { flex-direction: column; }
       footer { flex-direction: column; gap: 4px; }
     }
+    body:not(.home-active) { background: radial-gradient(circle at 0 0, rgba(232, 61, 45, .055), transparent 24rem), radial-gradient(circle at 100% 8%, rgba(255, 201, 71, .18), transparent 28rem), var(--cream); }
+    body:not(.home-active) header { border-bottom: 1px solid #edddc6; }
+    body:not(.home-active) .brand-mark { border-radius: 15px; box-shadow: 0 5px 12px rgba(41, 96, 62, .2); }
+    body:not(.home-active) .screen-intro h1, body:not(.home-active) .section-head h2, body:not(.home-active) .result-heading h2 { color: #ca352d; }
+    body:not(.home-active) .screen-intro .eyebrow { color: #dc5033; font-size: 11px; font-weight: 850; letter-spacing: .1em; }
+    body:not(.home-active) .screen-intro .eyebrow::before { display: inline-block; width: 20px; height: 3px; margin-right: 7px; border-radius: 3px; background: var(--yellow); content: ""; vertical-align: middle; }
+    body:not(.home-active) .panel { border-color: #f0d9b8; box-shadow: 0 12px 35px rgba(135, 79, 42, .1); }
+    body:not(.home-active) .form-panel { background: rgba(255, 253, 247, .96); }
+    body:not(.home-active) .setting-card, body:not(.home-active) .choice-card { border-color: #f1d9b4; border-radius: 22px; background: linear-gradient(145deg, #fffaf0, #fffdf8); box-shadow: 0 7px 18px rgba(137, 89, 48, .06); }
+    body:not(.home-active) .choice-card:nth-child(1), body:not(.home-active) .choice-card:nth-child(2), body:not(.home-active) .choice-card:nth-child(3) { border-color: #f1d9b4; background: linear-gradient(145deg, #fff8e8, #fffdf8); }
+    body:not(.home-active) .group-intro, body:not(.home-active) .person-card { border-color: #f0d4ad; background: linear-gradient(145deg, #fff7e8, #fffdf8); box-shadow: 0 8px 20px rgba(137, 89, 48, .07); }
+    body:not(.home-active) .person-dot { border-radius: 50%; color: #fff; background: #e25a3e; }
+    body:not(.home-active) .person-option-group { border-color: #f2dfc3; background: #fffdf8; }
+    body:not(.home-active) .chip, body:not(.home-active) .mini-chip { border-color: #ead8c0; color: #715b4b; background: #fffdf8; }
+    body:not(.home-active) .chip:hover, body:not(.home-active) .mini-chip:hover { border-color: #e89572; background: #fff5e9; }
+    body:not(.home-active) .chip.selected, body:not(.home-active) .mini-chip.selected, body:not(.home-active) .vote-pick.selected { border-color: #df4933; color: #fff; background: #df4933; box-shadow: 0 4px 10px rgba(223, 73, 51, .18); }
+    body:not(.home-active) .budget-row .chip.selected { border-color: #f2ad38; color: #583b22; background: #ffd268; }
+    body:not(.home-active) .location-input, body:not(.home-active) .custom-input, body:not(.home-active) .feedback-form select, body:not(.home-active) .feedback-form textarea { border-color: #ead8c0; background: #fffefa; }
+    body:not(.home-active) .location-input:focus, body:not(.home-active) .custom-input:focus, body:not(.home-active) .person-name:focus, body:not(.home-active) .feedback-form select:focus, body:not(.home-active) .feedback-form textarea:focus { border-color: #dc7250; box-shadow: 0 0 0 3px rgba(220, 114, 80, .14); }
+    body:not(.home-active) .go-button, body:not(.home-active) .share-button:not(.secondary), body:not(.home-active) .feedback-submit, body:not(.home-active) .relax-button, body:not(.home-active) .roulette-action:not(.secondary) { border-radius: 999px; color: #fff; background: var(--green); box-shadow: 0 5px 0 #ffd05a, 0 9px 18px rgba(48, 101, 64, .15); }
+    body:not(.home-active) .go-button:hover, body:not(.home-active) .share-button:not(.secondary):hover, body:not(.home-active) .feedback-submit:hover, body:not(.home-active) .relax-button:hover, body:not(.home-active) .roulette-action:not(.secondary):hover { background: var(--green-dark); }
+    body:not(.home-active) .screen-back, body:not(.home-active) .share-button.secondary, body:not(.home-active) .custom-add, body:not(.home-active) .copy-address-button, body:not(.home-active) .small-action, body:not(.home-active) .roulette-action.secondary { border-color: #edcda8; color: #bd4931; background: #fffaf0; }
+    body:not(.home-active) .custom-tag { border-color: #f0b79b; color: #bd4931; background: #fff0e3; }
+    body:not(.home-active) .result-panel { border-color: #f0d9b8; background: linear-gradient(145deg, #fff2d5, #fff9ed 58%, #fff6e6); }
+    body:not(.home-active) .empty-illustration { border-radius: 42%; background: #ffeab5; }
+    body:not(.home-active) .ranked-card { border-color: #f2dfc6; box-shadow: 0 7px 18px rgba(137, 89, 48, .07); }
+    body:not(.home-active) .ranked-card:first-child { border-color: #eaa288; box-shadow: 0 10px 24px rgba(189, 73, 49, .11); }
+    body:not(.home-active) .rank-badge, body:not(.home-active) .why b { color: #cc3d30; }
+    body:not(.home-active) .match-score { color: #70501e; background: #ffe2a0; }
+    body:not(.home-active) .restaurant-art { border-radius: 22px; background: linear-gradient(145deg, #ffedc4, #ffd4a5); }
+    body:not(.home-active) .roulette-section { border-color: #efcf9b; background: radial-gradient(circle at 50% 18%, #fff7df, #fffdf8 70%); }
+    body:not(.home-active) .feedback-panel { border-color: #f1dabb; background: #fffaf0; }
+    body:not(.home-active) footer { color: #8e7462; }
+    @media (max-width: 580px) {
+      body:not(.home-active) .feedback-panel { grid-template-columns: 1fr; gap: 14px; padding: 19px; border-radius: 21px; }
+    }
   </style>
 </head>
-<body>
+<body class="home-active">
   <div class="shell">
     <header>
       <div class="brand"><span class="brand-mark">✳</span> <span>Foodie</span></div>
@@ -359,6 +373,7 @@
     <main>
       <section class="page home-screen" id="homeScreen" aria-labelledby="homeTitle">
         <div class="home-stage">
+          <img class="home-cover-art" src="./foodie-cover-art.png" alt="" aria-hidden="true">
           <div class="home-center">
             <section class="hero">
               <h1 id="homeTitle">今天吃什麼？</h1>
@@ -367,49 +382,39 @@
               <button class="home-start-button" id="startButton" type="button"><strong>開始選擇</strong><span class="home-arrow" aria-hidden="true">→</span></button>
             </div>
           </div>
-          <div class="hero-visual" aria-hidden="true">
-            <div class="plate">🍜</div>
-            <div class="food-sticker sushi"><span class="food-emoji">🍣</span><small>日式壽司</small></div>
-            <div class="food-sticker burger"><span class="food-emoji">🍔</span><small>人氣漢堡</small></div>
-            <div class="food-sticker salad"><span class="food-emoji">🥗</span><small>清爽沙拉</small></div>
-            <div class="food-sticker pizza"><span class="food-emoji">🍕</span><small>熱呼呼披薩</small></div>
-            <div class="food-sticker dessert"><span class="food-emoji">🍰</span><small>療癒甜點</small></div>
-            <span class="food-sparkle sparkle-one">✦</span>
-            <span class="food-sparkle sparkle-two">✧</span>
-          </div>
-        </div>
 
-        <details class="feedback-disclosure">
-          <summary>想提供建議或回報問題？</summary>
-          <section class="panel feedback-panel" aria-labelledby="feedbackTitle">
-            <div class="feedback-copy">
-              <h2 id="feedbackTitle">給 Foodie 一點回饋</h2>
-              <p>使用上遇到問題，或有想新增的功能，都歡迎告訴我們。</p>
-            </div>
-            <form class="feedback-form" id="feedbackForm">
-              <div>
-                <label for="feedbackCategory">回饋類型</label>
-                <select id="feedbackCategory" name="category">
-                  <option value="使用體驗">使用體驗</option>
-                  <option value="店家資訊">店家資訊</option>
-                  <option value="功能建議">功能建議</option>
-                  <option value="其他">其他</option>
-                </select>
+          <details class="feedback-disclosure">
+            <summary>想提供建議或回報問題？</summary>
+            <section class="panel feedback-panel" aria-labelledby="feedbackTitle">
+              <div class="feedback-copy">
+                <h2 id="feedbackTitle">給 Foodie 一點回饋</h2>
+                <p>使用上遇到問題，或有想新增的功能，都歡迎告訴我們。</p>
               </div>
-              <div>
-                <label for="feedbackMessage">你的回饋</label>
-                <textarea id="feedbackMessage" name="message" maxlength="1000" required placeholder="請描述你的想法或遇到的情況"></textarea>
-              </div>
-              <div class="feedback-actions">
+              <form class="feedback-form" id="feedbackForm">
                 <div>
-                  <p class="feedback-note">回饋會儲存在 Foodie Google 試算表，不需留下姓名或聯絡方式。</p>
-                  <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></p>
+                  <label for="feedbackCategory">回饋類型</label>
+                  <select id="feedbackCategory" name="category">
+                    <option value="使用體驗">使用體驗</option>
+                    <option value="店家資訊">店家資訊</option>
+                    <option value="功能建議">功能建議</option>
+                    <option value="其他">其他</option>
+                  </select>
                 </div>
-                <button class="feedback-submit" id="feedbackSubmit" type="submit">送出回饋</button>
-              </div>
-            </form>
-          </section>
-        </details>
+                <div>
+                  <label for="feedbackMessage">你的回饋</label>
+                  <textarea id="feedbackMessage" name="message" maxlength="1000" required placeholder="請描述你的想法或遇到的情況"></textarea>
+                </div>
+                <div class="feedback-actions">
+                  <div>
+                    <p class="feedback-note">回饋會儲存在 Foodie Google 試算表，不需留下姓名或聯絡方式。</p>
+                    <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></p>
+                  </div>
+                  <button class="feedback-submit" id="feedbackSubmit" type="submit">送出回饋</button>
+                </div>
+              </form>
+            </section>
+          </details>
+        </div>
       </section>
 
       <section class="page group-entry-screen" id="groupEntryScreen" aria-labelledby="groupEntryTitle" hidden>
@@ -652,6 +657,7 @@
           results: $("resultsScreen")
         };
         Object.keys(screens).forEach((name) => { screens[name].hidden = name !== screenName; });
+        document.body.classList.toggle("home-active", screenName === "home");
         if ($("settingsStepLabel")) $("settingsStepLabel").textContent = state.mode === "group" ? "第 3 步／4・用餐設定" : "第 2 步／3・用餐設定";
         if ($("resultsStepLabel")) $("resultsStepLabel").textContent = state.mode === "group" ? "第 4 步／4・搜尋結果" : "第 3 步／3・搜尋結果";
         window.scrollTo({ top: 0, behavior: "smooth" });
