@@ -5,7 +5,7 @@ const FOODIE_FEEDBACK_CATEGORIES = ["使用體驗", "店家資訊", "功能建�
 const FOODIE_SHEET_PROPERTY = "FOODIE_FEEDBACK_SHEET_ID";
 const FOODIE_USER_AGENT = "FoodieRestaurantFinder/2.0 (user-triggered OpenStreetMap search)";
 const FOODIE_OVERPASS_ENDPOINTS = [
-  "https://overpass-api.de/api/interpreter"
+  "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter"
 ];
 const FOODIE_CUISINES = {
   "韓式": ["korean", "korea", "한국", "한식", "韓式", "韓國", "韓食", "韓味", "bibimbap", "kimchi", "bulgogi", "tteokbokki", "gimbap", "kimbap"],
