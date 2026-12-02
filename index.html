@@ -637,18 +637,40 @@
         });
         if (!response || !Array.isArray(response.restaurants)) throw new Error("店家搜尋回應格式不正確，請稍後再試。");
         return {
-          restaurants: response.restaurants,
+          restaurants: response.restaurants.map((restaurant) => normalizeRestaurantAddress(restaurant, searchParams.location)),
           nextPageToken: response.nextPageToken || "",
           locationLabel: geocoded.label || response.locationLabel || searchParams.location
         };
       }
 
+      function isCoordinatePair(value) {
+        const match = String(value || "").trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+        if (!match) return false;
+        const latitude = Number(match[1]);
+        const longitude = Number(match[2]);
+        return latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
+      }
+
+      function normalizeRestaurantAddress(restaurant, searchedLocation) {
+        const normalized = Object.assign({}, restaurant || {});
+        const address = String(normalized.address || "").trim();
+        const area = String(normalized.area || "").trim();
+        normalized.address = isCoordinatePair(address) ? "" : address;
+        if (isCoordinatePair(area)) {
+          normalized.area = isCoordinatePair(searchedLocation) ? "目前位置" : String(searchedLocation || "").trim() || "附近";
+        } else {
+          normalized.area = area;
+        }
+        return normalized;
+      }
+
       function restaurantCard(restaurant, rank) {
         const exactAddress = restaurant.address || "";
-        const address = exactAddress || restaurant.area || "地址未提供";
+        const address = exactAddress || "地址未提供";
         const copyAddress = exactAddress ? '<button class="copy-address-button" type="button" data-copy-address="' + esc(exactAddress) + '" aria-label="複製店家地址">複製地址</button>' : "";
         const distance = Number.isFinite(Number(restaurant.distance)) ? Number(restaurant.distance).toFixed(1) + " km" : "距離未提供";
-        return '<article class="ranked-card"><div class="rank-line"><span class="rank-badge">' + (rank === 1 ? '✦ #1 最相關' : '#' + rank + ' 相關選項') + '</span><span class="match-score">' + esc(restaurant.cuisine || "附近店家") + '</span></div><div class="restaurant-main"><div class="restaurant-art">' + esc(restaurant.emoji || "🍽️") + '</div><div class="restaurant-info"><h3>' + esc(restaurant.name) + '</h3><p>' + esc(restaurant.area || "附近") + ' · ' + esc(distance) + '</p></div></div><div class="address-row"><p class="why">' + esc(address) + '</p>' + copyAddress + '</div></article>';
+        const area = isCoordinatePair(restaurant.area) ? "附近" : restaurant.area || "附近";
+        return '<article class="ranked-card"><div class="rank-line"><span class="rank-badge">' + (rank === 1 ? '✦ #1 最相關' : '#' + rank + ' 相關選項') + '</span><span class="match-score">' + esc(restaurant.cuisine || "附近店家") + '</span></div><div class="restaurant-main"><div class="restaurant-art">' + esc(restaurant.emoji || "🍽️") + '</div><div class="restaurant-info"><h3>' + esc(restaurant.name) + '</h3><p>' + esc(area) + ' · ' + esc(distance) + '</p></div></div><div class="address-row"><p class="why">' + esc(address) + '</p>' + copyAddress + '</div></article>';
       }
 
       function showResultMessage(title, message, emoji) {
