@@ -194,6 +194,30 @@
     footer { display: flex; justify-content: space-between; gap: 15px; padding: 0 0 30px; color: #969b94; font-size: 11px; }
     .toast { position: fixed; z-index: 5; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 11px 17px; border-radius: 12px; color: white; background: #29382e; box-shadow: var(--shadow); font-size: 13px; transition: .2s ease; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .page[hidden] { display: none !important; }
+    .home-screen { padding-bottom: 26px; }
+    .home-action { max-width: 720px; margin: 0 auto 32px; padding: 22px; border: 1px solid rgba(38,51,44,.06); border-radius: 24px; background: white; box-shadow: var(--shadow); text-align: center; }
+    .home-action h2 { margin: 0 0 5px; font-size: 19px; }
+    .home-action > p { margin: 0 0 17px; color: var(--muted); font-size: 13px; }
+    .home-start-button { width: 100%; min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 13px 20px; border: 0; border-radius: 17px; color: white; background: var(--green); box-shadow: 0 9px 20px rgba(65,106,80,.2); text-align: left; transition: .18s ease; }
+    .home-start-button:hover { background: var(--green-dark); transform: translateY(-2px); }
+    .home-start-button strong { font-size: 18px; }
+    .home-start-button span { font-size: 20px; font-weight: 850; }
+    .home-start-button small { display: block; margin-top: 2px; color: rgba(255,255,255,.78); font-size: 11px; font-weight: 500; }
+    .home-start-button .home-arrow { font-size: 28px; font-weight: 500; }
+    .home-steps { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; color: var(--muted); font-size: 11px; }
+    .screen-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 12px; }
+    .screen-step { color: var(--green); font-size: 11px; font-weight: 850; letter-spacing: .08em; }
+    .screen-back { min-height: 36px; padding: 6px 11px; border: 1px solid #dfe8da; border-radius: 10px; color: var(--green); background: white; font-size: 12px; font-weight: 750; }
+    .screen-intro { margin: 0 auto 17px; max-width: 820px; }
+    .screen-intro h1 { margin: 5px 0 3px; font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -.8px; }
+    .screen-intro p { margin: 0; color: var(--muted); font-size: 13px; }
+    .settings-screen .app-grid { display: block; max-width: 820px; margin: 0 auto; padding-bottom: 35px; }
+    .settings-screen .form-panel { padding: 27px; }
+    .results-screen .result-panel { max-width: 920px; margin: 0 auto 36px; }
+    .feedback-disclosure { margin: 0 auto 26px; max-width: 720px; border: 1px solid rgba(38,51,44,.06); border-radius: 16px; background: rgba(255,255,255,.68); }
+    .feedback-disclosure > summary { padding: 13px 16px; color: var(--green); cursor: pointer; font-size: 13px; font-weight: 750; }
+    .feedback-disclosure .feedback-panel { margin: 0; border: 0; border-top: 1px solid var(--line); box-shadow: none; }
     @media (max-width: 850px) {
       .hero { grid-template-columns: 1.1fr .7fr; gap: 10px; padding-top: 41px; }
       .plate { width: 180px; height: 180px; font-size: 80px; }
@@ -205,9 +229,10 @@
       .shell { width: min(100% - 28px, 480px); }
       header { min-height: 68px; }
       .header-note { font-size: 11px; }
-      .hero { grid-template-columns: 1fr; gap: 3px; padding: 23px 0 14px; }
+      .hero { grid-template-columns: 1fr; gap: 3px; padding: 28px 0 22px; }
       .hero h1 { margin: 7px 0 0; font-size: 31px; letter-spacing: -.7px; }
-      .hero-copy, .hero-visual, .eyebrow { display: none; }
+      .hero-copy { display: block; max-width: 430px; font-size: 15px; }
+      .hero-visual, .eyebrow { display: none; }
       .app-grid { gap: 14px; padding-bottom: 35px; }
       .form-panel, .result-panel { padding: 19px; border-radius: 21px; }
       .section-head { align-items: center; flex-direction: row; }
@@ -220,6 +245,15 @@
       .feedback-panel { grid-template-columns: 1fr; gap: 14px; padding: 19px; border-radius: 21px; }
       .feedback-actions { align-items: stretch; flex-direction: column; }
       .feedback-submit { width: 100%; }
+      .home-action { margin-bottom: 24px; padding: 17px; border-radius: 21px; }
+      .home-action h2 { font-size: 17px; }
+      .home-start-button { min-height: 68px; padding: 12px 15px; }
+      .home-steps { gap: 5px 11px; }
+      .screen-toolbar { margin-top: 17px; }
+      .settings-screen .form-panel { padding: 19px; }
+      .screen-intro { margin-bottom: 12px; }
+      .results-screen .result-panel { min-height: 355px; }
+      .feedback-disclosure .feedback-panel { padding: 17px; }
       footer { flex-direction: column; gap: 4px; }
     }
   </style>
@@ -232,20 +266,71 @@
     </header>
 
     <main>
-      <section class="hero">
+      <section class="page home-screen" id="homeScreen" aria-labelledby="homeTitle">
+        <section class="hero">
         <div>
           <div class="eyebrow">LESS THINKING, MORE EATING</div>
-          <h1>今天吃什麼？<br><em>交給 Foodie</em></h1>
-          <p class="hero-copy">一個人也好，揪大家一起也好。選好條件，附近的好味道就來報到。</p>
+          <h1 id="homeTitle">今天吃什麼？<br><em>讓 Foodie 幫你決定</em></h1>
+          <p class="hero-copy">輸入地點、選好口味和預算，Foodie 幫你整理附近餐廳，讓下一餐更快有答案。</p>
         </div>
         <div class="hero-visual" aria-hidden="true">
           <div class="plate">🍜</div>
           <div class="float-note one">選擇困難？<b>交給我！</b> ✨</div>
           <div class="float-note two">附近好味道 <b>＋</b> 好心情</div>
         </div>
+        </section>
+
+        <section class="home-action" aria-labelledby="homeActionTitle">
+          <h2 id="homeActionTitle">準備好選今天的一餐了嗎？</h2>
+          <p>幾個簡單設定，就能看到附近的推薦店家。</p>
+          <button class="home-start-button" id="startButton" type="button"><span><strong>今天吃什麼</strong><small>開始設定地點與用餐偏好</small></span><span class="home-arrow" aria-hidden="true">→</span></button>
+          <div class="home-steps" aria-label="使用流程"><span>📍 選地點</span><span>🍜 設口味和預算</span><span>✨ 看店家排行</span></div>
+        </section>
+
+        <details class="feedback-disclosure">
+          <summary>想提供建議或回報問題？</summary>
+          <section class="panel feedback-panel" aria-labelledby="feedbackTitle">
+            <div class="feedback-copy">
+              <h2 id="feedbackTitle">給 Foodie 一點回饋</h2>
+              <p>使用上遇到問題，或有想新增的功能，都歡迎告訴我們。</p>
+            </div>
+            <form class="feedback-form" id="feedbackForm">
+              <div>
+                <label for="feedbackCategory">回饋類型</label>
+                <select id="feedbackCategory" name="category">
+                  <option value="使用體驗">使用體驗</option>
+                  <option value="店家資訊">店家資訊</option>
+                  <option value="功能建議">功能建議</option>
+                  <option value="其他">其他</option>
+                </select>
+              </div>
+              <div>
+                <label for="feedbackMessage">你的回饋</label>
+                <textarea id="feedbackMessage" name="message" maxlength="1000" required placeholder="請描述你的想法或遇到的情況"></textarea>
+              </div>
+              <div class="feedback-actions">
+                <div>
+                  <p class="feedback-note">回饋會儲存在 Foodie Google 試算表，不需留下姓名或聯絡方式。</p>
+                  <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></p>
+                </div>
+                <button class="feedback-submit" id="feedbackSubmit" type="submit">送出回饋</button>
+              </div>
+            </form>
+          </section>
+        </details>
       </section>
 
-      <section class="app-grid" aria-label="餐廳推薦設定">
+      <section class="page settings-screen" id="settingsScreen" aria-labelledby="settingsTitle" hidden>
+        <div class="screen-toolbar">
+          <button class="screen-back" id="backHomeButton" type="button">← 返回首頁</button>
+          <span class="screen-step">第 2 步／3・用餐設定</span>
+        </div>
+        <div class="screen-intro">
+          <div class="eyebrow">STEP 02 · YOUR PICKS</div>
+          <h1 id="settingsTitle">設定今天的用餐偏好</h1>
+          <p>選好地點和口味，Foodie 就會幫你整理附近選項。</p>
+        </div>
+        <section class="app-grid" aria-label="餐廳推薦設定">
         <div class="panel form-panel">
           <div class="section-head">
             <div><h2>設定你的選擇</h2></div>
@@ -304,7 +389,14 @@
 
           <button class="go-button" id="decideButton" type="button"><span>✦</span> 幫我決定今天吃什麼 <span>→</span></button>
         </div>
+        </section>
+      </section>
 
+      <section class="page results-screen" id="resultsScreen" aria-labelledby="resultTitle" hidden>
+        <div class="screen-toolbar">
+          <button class="screen-back" id="backSettingsButton" type="button">← 修改條件</button>
+          <span class="screen-step">第 3 步／3・搜尋結果</span>
+        </div>
         <div class="panel result-panel" id="resultPanel" aria-live="polite">
           <div class="result-heading">
             <div><h2 id="resultTitle">好吃的，正在等你</h2><p id="resultSubtitle">選好條件，Foodie 幫你挑。</p></div>
@@ -320,35 +412,6 @@
           <p class="google-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>
           <p class="data-note">使用免費開放地圖資料；依口味標籤與距離排序。資料完整度因地區而異，價格、營業時段與忌口請再向店家確認。</p>
         </div>
-      </section>
-
-      <section class="panel feedback-panel" aria-labelledby="feedbackTitle">
-        <div class="feedback-copy">
-          <h2 id="feedbackTitle">給 Foodie 一點回饋</h2>
-          <p>使用上遇到問題，或有想新增的功能，都歡迎告訴我們。</p>
-        </div>
-        <form class="feedback-form" id="feedbackForm">
-          <div>
-            <label for="feedbackCategory">回饋類型</label>
-            <select id="feedbackCategory" name="category">
-              <option value="使用體驗">使用體驗</option>
-              <option value="店家資訊">店家資訊</option>
-              <option value="功能建議">功能建議</option>
-              <option value="其他">其他</option>
-            </select>
-          </div>
-          <div>
-            <label for="feedbackMessage">你的回饋</label>
-            <textarea id="feedbackMessage" name="message" maxlength="1000" required placeholder="請描述你的想法或遇到的情況"></textarea>
-          </div>
-          <div class="feedback-actions">
-            <div>
-              <p class="feedback-note">回饋會儲存在 Foodie Google 試算表，不需留下姓名或聯絡方式。</p>
-              <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></p>
-            </div>
-            <button class="feedback-submit" id="feedbackSubmit" type="submit">送出回饋</button>
-          </div>
-        </form>
       </section>
     </main>
 
@@ -409,6 +472,16 @@
       const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char]));
       const tag = (value) => ({ "不吃牛": "nonbeef", "素食": "vegetarian", "不辣": "mild", "無麩質": "glutenfree" }[value]);
       const budgetLabel = (value) => "每人 $" + value + " 內";
+
+      function showScreen(screenName) {
+        const screens = {
+          home: $("homeScreen"),
+          settings: $("settingsScreen"),
+          results: $("resultsScreen")
+        };
+        Object.keys(screens).forEach((name) => { screens[name].hidden = name !== screenName; });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
 
       function createPerson(name) {
         return { name: name || "", budget: 500, budgetCustom: false, budgetDraft: "", cuisine: "不限", cuisines: [], customCuisines: [], avoid: [], customAvoid: [], replyId: "" };
@@ -705,10 +778,12 @@
         if (state.joinMode && !state.roomCode) { showToast("先加入共享聚餐，才能和大家一起排序。"); return; }
         if (state.roomCode && !state.roomConnected) { showToast("正在連線共享聚餐，請稍後再試。"); return; }
         if (window.location.protocol === "file:") {
+          if (!loadMore) showScreen("results");
           showResultMessage("請從網頁網址開啟 Foodie", "請透過 GitHub Pages 網址開啟本頁，再搜尋附近店家。", "🖥️");
           return;
         }
 
+        if (!loadMore) showScreen("results");
         state.searching = true;
         $("decideButton").disabled = true;
         const loadMoreButton = $("loadMoreButton");
@@ -1163,6 +1238,9 @@
 
       $("soloTab").addEventListener("click", () => { if (!state.joinMode) setMode("solo"); });
       $("groupTab").addEventListener("click", () => setMode("group"));
+      $("startButton").addEventListener("click", () => showScreen("settings"));
+      $("backHomeButton").addEventListener("click", () => showScreen("home"));
+      $("backSettingsButton").addEventListener("click", () => showScreen("settings"));
       $("decideButton").addEventListener("click", showResults);
       $("resultContent").addEventListener("click", async function (event) {
         const copyAddressButton = event.target.closest("[data-copy-address]");
@@ -1285,6 +1363,7 @@
       renderSolo();
       renderPeople();
       setMode(state.mode);
+      showScreen(joinMode ? "settings" : "home");
       loadServerInfo();
       if (roomFromUrl) enterRoom(roomFromUrl);
     })();
