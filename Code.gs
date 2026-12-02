@@ -5,8 +5,6 @@ const FOODIE_FEEDBACK_CATEGORIES = ["使用體驗", "店家資訊", "功能建�
 const FOODIE_SHEET_PROPERTY = "FOODIE_FEEDBACK_SHEET_ID";
 const FOODIE_USER_AGENT = "FoodieRestaurantFinder/2.0 (user-triggered OpenStreetMap search)";
 const FOODIE_OVERPASS_ENDPOINTS = [
-  "https://overpass.private.coffee/api/interpreter",
-  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
   "https://overpass-api.de/api/interpreter"
 ];
 const FOODIE_CUISINES = {
@@ -310,10 +308,11 @@ function foodieOsmRestaurants_(location, radiusKm) {
 
   const center = foodieGeocode_(location);
   const radiusM = radiusKm * 1000;
-  const query = "[out:json][timeout:25];(nwr(around:" + radiusM + "," + center.lat + "," + center.lon + ")[\"amenity\"~\"^(restaurant|fast_food|cafe|food_court|ice_cream)$\"];nwr(around:" + radiusM + "," + center.lat + "," + center.lon + ")[\"shop\"~\"^(bakery|deli|tea|confectionery)$\"];);out center tags;";
+  const query = "[out:json][timeout:15];(nwr(around:" + radiusM + "," + center.lat + "," + center.lon + ")[\"amenity\"~\"^(restaurant|fast_food|cafe|food_court|ice_cream)$\"][\"name\"];nwr(around:" + radiusM + "," + center.lat + "," + center.lon + ")[\"shop\"~\"^(bakery|deli|tea|confectionery)$\"][\"name\"];);out center tags;";
   let payload = null;
   for (let i = 0; i < FOODIE_OVERPASS_ENDPOINTS.length; i++) {
-    const delay = foodieReserveRequestSlot_("FOODIE_OVERPASS_LAST_REQUEST", 1050);
+    const delay = foodieReserveRequestSlot_("FOODIE_OVERPASS_LAST_REQUEST", 1050, 5000);
+    if (delay > 5000) throw new Error("搜尋服務目前繁忙，請稍後再試。");
     if (delay > 0) Utilities.sleep(delay);
     try {
       payload = foodieFetchJson_(FOODIE_OVERPASS_ENDPOINTS[i], {
@@ -384,7 +383,8 @@ function foodieGeocode_(location) {
 
   const again = cache.get(key);
   if (again) return JSON.parse(again);
-  const delay = foodieReserveRequestSlot_("FOODIE_GEOCODE_LAST_REQUEST", 1050);
+  const delay = foodieReserveRequestSlot_("FOODIE_GEOCODE_LAST_REQUEST", 1050, 5000);
+  if (delay > 5000) throw new Error("地點定位服務目前繁忙，請稍後再試。");
   if (delay > 0) Utilities.sleep(delay);
   const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=zh-TW&q=" + encodeURIComponent(location);
   const matches = foodieFetchJson_(url, { headers: { "User-Agent": FOODIE_USER_AGENT, "Accept-Language": "zh-TW" }, muteHttpExceptions: true });
@@ -394,9 +394,9 @@ function foodieGeocode_(location) {
   return result;
 }
 
-function foodieReserveRequestSlot_(propertyName, intervalMs) {
+function foodieReserveRequestSlot_(propertyName, intervalMs, maxDelayMs) {
   const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  lock.waitLock(5000);
   let delay = 0;
   try {
     const props = PropertiesService.getScriptProperties();
@@ -404,8 +404,8 @@ function foodieReserveRequestSlot_(propertyName, intervalMs) {
     let previous = Number(props.getProperty(propertyName) || 0);
     if (!Number.isFinite(previous)) previous = 0;
     const reservedAt = Math.max(now, previous + intervalMs);
-    props.setProperty(propertyName, String(reservedAt));
     delay = reservedAt - now;
+    if (delay <= maxDelayMs) props.setProperty(propertyName, String(reservedAt));
   } finally {
     lock.releaseLock();
   }
