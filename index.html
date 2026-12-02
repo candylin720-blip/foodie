@@ -375,10 +375,10 @@
         "中式": ["chinese", "中式", "中華", "中國"]
       };
       const openMapEndpoints = [
-        "https://ovp.dresel.systems/api-as/interpreter",
-        "https://overpass-api.de/api/interpreter",
         "https://overpass.private.coffee/api/interpreter",
-        "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+        "https://ovp.dresel.systems/api-as/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+        "https://overpass-api.de/api/interpreter"
       ];
       let restaurants = [];
       const params = new URLSearchParams(window.location.search);
@@ -581,7 +581,7 @@
 
       async function fetchOverpassPayload(endpoint, query) {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 18000);
+        const timeout = setTimeout(() => controller.abort(), 12000);
         try {
           const response = await fetch(endpoint, {
             method: "POST",
