@@ -581,9 +581,9 @@
         return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(Math.max(0, 1 - value)));
       }
 
-      async function fetchOverpassPayload(endpoint, query) {
+      async function fetchOverpassPayload(endpoint, query, timeoutMs) {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 12000);
+        const timeout = setTimeout(() => controller.abort(), timeoutMs);
         try {
           const response = await fetch(endpoint, {
             method: "POST",
@@ -596,6 +596,11 @@
           const payload = await response.json();
           if (!payload || !Array.isArray(payload.elements)) throw new Error("地圖資料格式不正確");
           return payload;
+        } catch (error) {
+          if (controller.signal.aborted || (error && error.name === "AbortError")) {
+            throw new Error("地圖搜尋逾時（" + Math.ceil(timeoutMs / 1000) + " 秒）");
+          }
+          throw error;
         } finally {
           clearTimeout(timeout);
         }
@@ -658,15 +663,23 @@
         const query = "[out:json][timeout:25];(nwr(around:" + radiusMeters + "," + lat + "," + lon + ")[\"amenity\"~\"^(restaurant|fast_food|cafe|food_court|ice_cream)$\"][\"name\"];nwr(around:" + radiusMeters + "," + lat + "," + lon + ")[\"shop\"~\"^(bakery|deli|tea|confectionery)$\"][\"name\"];);out center tags;";
         let payload = null;
         const failures = [];
+        const searchDeadline = Date.now() + 60000;
         for (const endpoint of openMapEndpoints) {
+          const remainingMs = searchDeadline - Date.now();
+          if (remainingMs <= 0) break;
           try {
-            payload = await fetchOverpassPayload(endpoint, query);
+            payload = await fetchOverpassPayload(endpoint, query, Math.min(27000, remainingMs));
             break;
           } catch (error) {
             failures.push(error && error.message ? error.message : "連線失敗");
           }
         }
-        if (!payload) throw new Error("免費地圖搜尋服務暫時無法連線（" + failures.join("、") + "），請稍後再試。");
+        if (!payload) {
+          if (failures.some((message) => message.indexOf("地圖搜尋逾時") === 0)) {
+            throw new Error("免費地圖搜尋服務在 60 秒內沒有回應，可能正忙碌，請稍後再試。");
+          }
+          throw new Error("免費地圖搜尋服務暫時無法連線（" + failures.join("、") + "），請稍後再試。");
+        }
 
         const seen = new Set();
         const ranked = [];
