@@ -515,9 +515,11 @@
               <p>設定地點、口味和預算，我們一起找到今天的好選擇。</p>
             </div>
           </div>
+          <p class="google-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>
+          <p class="data-note">使用免費開放地圖資料；依口味標籤與距離排序。資料完整度因地區而異，價格、營業時段與忌口請再向店家確認。</p>
           <section class="roulette-section" id="rouletteSection" hidden aria-labelledby="rouletteTitle">
             <div class="roulette-heading">
-              <h3 id="rouletteTitle">不知道吃什麼？交給命運。</h3>
+              <h3 id="rouletteTitle">不知道吃什麼？交給命運</h3>
             </div>
             <div class="roulette-layout">
               <div class="roulette-stage" aria-hidden="true">
@@ -548,8 +550,6 @@
               <p id="rouletteWinnerAddress"></p>
             </div>
           </section>
-          <p class="google-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>
-          <p class="data-note">使用免費開放地圖資料；依口味標籤與距離排序。資料完整度因地區而異，價格、營業時段與忌口請再向店家確認。</p>
         </div>
       </section>
     </main>
@@ -1064,7 +1064,10 @@
 
       function renderRestaurantResults() {
         const count = state.results.length;
-        $("resultTitle").textContent = count ? "找到 " + count + " 家附近店家" : "這個範圍暫時沒有結果";
+        const shownCount = Math.min(state.visibleResultCount, count);
+        $("resultTitle").textContent = count
+          ? (count > shownCount ? "目前顯示 " + shownCount + " / " + count + " 家" : "找到 " + count + " 家附近店家")
+          : "這個範圍暫時沒有結果";
         $("resultSubtitle").textContent = (state.locationLabel || $("location").value.trim()) + " · 口味符合度優先，再依距離排序";
         if (!count) {
           $("rouletteSection").hidden = true;
