@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff9f0">
+  <script src="./api-config.js"></script>
+  <title>Foodie｜今天吃什麼？</title>
+  <style>
+    :root {
+      --ink: #26332c;
+      --muted: #788078;
+      --cream: #fff9f0;
+      --paper: #ffffff;
+      --line: #eee9df;
+      --green: #416a50;
+      --green-dark: #31523d;
+      --green-soft: #edf4e9;
+      --orange: #ef8b55;
+      --orange-soft: #fff0e5;
+      --yellow: #f5cc62;
+      --shadow: 0 18px 55px rgba(52, 62, 47, .09);
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 86% 5%, rgba(245,204,98,.18), transparent 24rem),
+        var(--cream);
+      font-family: "Avenir Next", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.55;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1160px, calc(100% - 44px)); margin: auto; }
+    header {
+      min-height: 82px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(38,51,44,.08);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 21px; letter-spacing: -.5px; }
+    .brand-mark { width: 38px; height: 38px; border-radius: 14px; display: grid; place-items: center; background: var(--green); color: white; font-size: 20px; transform: rotate(-5deg); }
+    .brand span:last-child { color: var(--green); }
+    .header-note { color: var(--muted); font-size: 13px; }
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 40px; padding: 55px 0 38px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--green); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 24px; height: 2px; background: var(--orange); border-radius: 2px; }
+    h1 { margin: 12px 0 13px; font-size: clamp(38px, 5.2vw, 64px); line-height: 1.13; letter-spacing: -2.2px; }
+    h1 em { color: var(--orange); font-style: normal; }
+    .hero-copy { max-width: 490px; color: #737a72; font-size: 17px; margin: 0; }
+    .hero-visual { position: relative; min-height: 240px; display: grid; place-items: center; }
+    .plate { width: 220px; height: 220px; border: 13px solid white; border-radius: 50%; display: grid; place-items: center; background: #f5d78d; box-shadow: 0 18px 45px rgba(154,116,42,.17), inset 0 0 0 2px #e9bd62; font-size: 100px; transform: rotate(-8deg); }
+    .float-note { position: absolute; padding: 11px 15px; background: white; border-radius: 16px; box-shadow: var(--shadow); font-size: 13px; font-weight: 700; }
+    .float-note.one { top: 23px; right: 7%; transform: rotate(5deg); }
+    .float-note.two { bottom: 16px; left: 7%; transform: rotate(-5deg); }
+    .float-note b { color: var(--orange); }
+    .app-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(310px, .92fr); align-items: start; gap: 22px; padding-bottom: 58px; }
+    .panel { background: var(--paper); border: 1px solid rgba(38,51,44,.06); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .form-panel { padding: 27px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 19px; }
+    .section-head h2 { margin: 0; font-size: 20px; letter-spacing: -.4px; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .mode-switch { display: flex; gap: 4px; padding: 4px; background: #f4f3ef; border-radius: 14px; }
+    .mode-switch button { border: 0; border-radius: 11px; padding: 9px 13px; color: #727a72; background: transparent; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .mode-switch button.active { background: white; color: var(--green); box-shadow: 0 2px 8px rgba(38,51,44,.08); }
+    .field-label { display: block; margin: 21px 0 9px; font-weight: 750; font-size: 14px; }
+    .location-row { display: flex; gap: 9px; }
+    .location-input { min-width: 0; flex: 1; height: 47px; border: 1px solid var(--line); border-radius: 13px; padding: 0 14px; outline: none; color: var(--ink); background: #fffdfa; }
+    .location-input:focus, .person-name:focus { border-color: #9ab59c; box-shadow: 0 0 0 3px rgba(65,106,80,.1); }
+    .icon-button { flex: 0 0 47px; border: 1px solid var(--line); border-radius: 13px; background: white; color: var(--green); font-size: 19px; }
+    .field-help { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .option-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { min-height: 37px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; color: #667067; background: white; font-size: 13px; font-weight: 650; transition: .16s ease; }
+    .chip:hover { border-color: #b8c9b8; transform: translateY(-1px); }
+    .chip.selected { color: var(--green-dark); border-color: #b8d0b7; background: var(--green-soft); }
+    .budget-row .chip.selected { border-color: #f3c9a8; color: #a94f27; background: var(--orange-soft); }
+    .custom-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 9px; }
+    .custom-input { min-width: 150px; min-height: 37px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 11px; outline: none; color: var(--ink); background: #fffdfa; font-size: 13px; }
+    .custom-input:focus { border-color: #9ab59c; box-shadow: 0 0 0 3px rgba(65,106,80,.1); }
+    .custom-input.money { width: 125px; min-width: 100px; }
+    .custom-add { min-height: 37px; padding: 7px 12px; border: 1px solid #dfe8da; border-radius: 11px; color: var(--green); background: white; font-size: 12px; font-weight: 750; }
+    .custom-add:hover { background: #f9fcf7; }
+    .custom-add.selected { border-color: #f3c9a8; color: #a94f27; background: var(--orange-soft); }
+    .custom-tag { padding: 5px 9px; border: 1px solid #b8d0b7; border-radius: 99px; color: var(--green-dark); background: var(--green-soft); font-size: 12px; }
+    .custom-tag button { margin-left: 5px; border: 0; color: inherit; background: none; font-weight: 800; }
+    .share-panel { display: grid; gap: 9px; margin: 13px 0; padding: 13px; border: 1px dashed #c6d5c2; border-radius: 15px; background: #f7faf4; }
+    .share-panel p { margin: 0; color: var(--muted); font-size: 11px; }
+    .share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .share-button { min-height: 37px; padding: 7px 11px; border: 0; border-radius: 10px; color: white; background: var(--green); font-size: 12px; font-weight: 750; }
+    .share-button.secondary { border: 1px solid #dfe8da; color: var(--green); background: white; }
+    .import-row { display: flex; gap: 7px; }
+    .import-row .custom-input { min-width: 0; flex: 1; }
+    .room-details { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: white; }
+    .room-code-line { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .room-code { color: var(--green-dark); font-size: 20px; font-weight: 850; letter-spacing: .12em; }
+    .room-link { min-width: 0; flex: 1; }
+    .room-status { color: var(--muted); font-size: 11px; }
+    .leave-room { width: 100%; min-height: 38px; border: 1px solid #eaded4; border-radius: 11px; color: #845f50; background: white; font-size: 12px; font-weight: 750; }
+    .leave-room:hover { background: #fff8f3; }
+    .member-summary-list { display: grid; gap: 7px; margin-top: 10px; }
+    .member-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 13px; background: white; font-size: 12px; }
+    .member-summary strong { color: var(--green-dark); }
+    .member-summary span { color: var(--muted); }
+    .group-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 21px 0 11px; }
+    .group-intro .field-label { margin: 0; }
+    .group-hint { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .text-button { padding: 4px 0; border: 0; color: var(--green); background: transparent; font-weight: 750; font-size: 13px; white-space: nowrap; }
+    .people-list { display: grid; gap: 10px; }
+    .person-card { padding: 13px; border: 1px solid var(--line); border-radius: 17px; background: #fffdfa; }
+    .person-top { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+    .person-dot { flex: 0 0 27px; width: 27px; height: 27px; border-radius: 9px; display: grid; place-items: center; background: var(--green-soft); color: var(--green); font-size: 12px; font-weight: 800; }
+    .person-name { width: 110px; min-width: 0; height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; outline: none; color: var(--ink); background: transparent; font-weight: 750; }
+    .remove-person { margin-left: auto; border: 0; background: transparent; color: #a4aaa3; font-size: 18px; line-height: 1; }
+    .person-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .mini-label { color: var(--muted); font-size: 12px; margin-right: 2px; }
+    .mini-chip { padding: 5px 9px; border: 1px solid var(--line); border-radius: 99px; background: white; color: #737b73; font-size: 11px; }
+    .mini-chip.selected { color: var(--green-dark); border-color: #b8d0b7; background: var(--green-soft); }
+    .person-controls + .person-controls { margin-top: 8px; }
+    .constraints { padding-top: 2px; }
+    .go-button { width: 100%; min-height: 55px; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 25px; border: 0; border-radius: 15px; color: white; background: var(--green); box-shadow: 0 8px 16px rgba(65,106,80,.18); font-weight: 800; font-size: 16px; transition: .18s ease; }
+    .go-button:hover { background: var(--green-dark); transform: translateY(-2px); box-shadow: 0 12px 20px rgba(65,106,80,.22); }
+    .go-button:disabled { cursor: wait; opacity: .72; transform: none; }
+    .go-button span { font-size: 20px; }
+    .result-panel { min-height: 435px; padding: 25px; overflow: hidden; background: #f1f5ed; box-shadow: none; }
+    .result-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .result-heading h2 { margin: 0; font-size: 20px; }
+    .result-heading p { color: var(--muted); font-size: 13px; margin: 5px 0 0; }
+    .sparkle { width: 37px; height: 37px; display: grid; place-items: center; flex: 0 0 37px; border-radius: 12px; color: #9d7522; background: #f9e8b4; font-size: 20px; }
+    .empty-state { min-height: 315px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 22px; }
+    .empty-illustration { width: 118px; height: 118px; display: grid; place-items: center; margin-bottom: 14px; border-radius: 38px; background: #fff9e9; font-size: 57px; transform: rotate(-4deg); }
+    .empty-state h3 { margin: 0 0 5px; font-size: 17px; }
+    .empty-state p { max-width: 240px; margin: 0; color: var(--muted); font-size: 13px; }
+    .results { margin-top: 18px; display: grid; gap: 11px; }
+    .ranked-list { display: grid; gap: 10px; margin-top: 17px; }
+    .ranked-card { position: relative; padding: 14px; border: 1px solid rgba(65,106,80,.11); border-radius: 17px; background: white; box-shadow: 0 5px 16px rgba(52,62,47,.045); animation: rise .3s ease both; }
+    .ranked-card:first-child { border-color: #c2d5bd; box-shadow: 0 7px 20px rgba(52,62,47,.08); }
+    .rank-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .rank-badge { color: var(--green); font-size: 11px; font-weight: 800; }
+    .match-score { padding: 4px 8px; border-radius: 99px; color: #a15c28; background: #fff2df; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .ranked-card .why { margin-bottom: 0; }
+    .ranked-card .map-link { margin-top: 8px; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .pick-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .06em; }
+    .pick-label span:last-child { color: #929b92; font-weight: 600; letter-spacing: 0; }
+    .restaurant-main { display: flex; gap: 12px; align-items: center; }
+    .restaurant-art { width: 67px; height: 67px; flex: 0 0 67px; display: grid; place-items: center; border-radius: 18px; background: #fbedd5; font-size: 34px; }
+    .restaurant-info { min-width: 0; flex: 1; }
+    .restaurant-info h3 { margin: 0 0 2px; font-size: 17px; }
+    .restaurant-info p { margin: 0; color: var(--muted); font-size: 12px; }
+    .address-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .address-row .why { margin: 0; }
+    .copy-address-button { min-height: 31px; padding: 5px 10px; border: 1px solid #dfe8da; border-radius: 9px; color: var(--green); background: #fff; font-size: 11px; font-weight: 750; white-space: nowrap; }
+    .copy-address-button:hover { background: #f9fcf7; }
+    .feedback-panel { display: grid; grid-template-columns: .8fr 1.2fr; gap: 22px; margin: 0 0 26px; padding: 23px; }
+    .feedback-copy h2 { margin: 0; font-size: 19px; }
+    .feedback-copy p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .feedback-form { display: grid; gap: 10px; }
+    .feedback-form label { color: var(--ink); font-size: 12px; font-weight: 750; }
+    .feedback-form select, .feedback-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; outline: none; color: var(--ink); background: #fffdfa; }
+    .feedback-form select:focus, .feedback-form textarea:focus { border-color: #9ab59c; box-shadow: 0 0 0 3px rgba(65,106,80,.1); }
+    .feedback-form textarea { min-height: 105px; resize: vertical; }
+    .feedback-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .feedback-note, .feedback-status { margin: 0; color: var(--muted); font-size: 11px; }
+    .feedback-status { min-height: 18px; }
+    .feedback-submit { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 11px; color: white; background: var(--green); font-size: 12px; font-weight: 800; }
+    .feedback-submit:disabled { cursor: wait; opacity: .65; }
+    .price { color: var(--green); font-weight: 800; font-size: 13px; white-space: nowrap; }
+    .why { margin: 12px 0 0; color: #737a72; font-size: 12px; }
+    .why b { color: var(--green); }
+    .map-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; text-decoration: none; color: var(--green); font-size: 12px; font-weight: 750; }
+    .map-link:hover { text-decoration: underline; }
+    .more-title { margin: 14px 0 8px; color: #788078; font-size: 12px; font-weight: 750; }
+    .more-list { display: grid; gap: 7px; }
+    .more-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 13px; background: rgba(255,255,255,.74); }
+    .more-item .emoji { font-size: 21px; }
+    .more-item strong { font-size: 13px; }
+    .more-item small { display: block; color: var(--muted); font-size: 11px; }
+    .more-price { margin-left: auto; color: #59695b; font-size: 12px; font-weight: 700; }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .small-action { flex: 1; min-height: 39px; display: inline-flex; align-items: center; justify-content: center; padding: 7px 10px; border: 1px solid #dfe8da; border-radius: 11px; color: var(--green); background: white; font-size: 12px; font-weight: 750; text-decoration: none; }
+    .small-action:hover { background: #f9fcf7; }
+    .no-results { margin-top: 35px; padding: 20px; text-align: center; background: rgba(255,255,255,.7); border-radius: 17px; }
+    .no-results .emoji { font-size: 32px; }
+    .no-results h3 { margin: 6px 0 5px; font-size: 16px; }
+    .no-results p { margin: 0; color: var(--muted); font-size: 12px; }
+    .relax-button { margin-top: 12px; padding: 8px 13px; border: 0; border-radius: 10px; color: white; background: var(--green); font-size: 12px; font-weight: 750; }
+    .load-more-button { width: 100%; min-height: 42px; margin-top: 12px; border: 1px solid #dfe8da; border-radius: 12px; color: var(--green); background: white; font-size: 13px; font-weight: 750; }
+    .load-more-button:hover { background: #f9fcf7; }
+    .load-more-button:disabled { opacity: .65; cursor: wait; }
+    .google-attribution { margin: 12px 0 0; color: #69746b; font-size: 11px; text-align: right; }
+    .loading-state { display: grid; place-items: center; min-height: 180px; color: var(--muted); font-size: 13px; }
+    .data-note { margin: 13px 0 0; color: #919991; font-size: 10px; line-height: 1.5; }
+    footer { display: flex; justify-content: space-between; gap: 15px; padding: 0 0 30px; color: #969b94; font-size: 11px; }
+    .toast { position: fixed; z-index: 5; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 11px 17px; border-radius: 12px; color: white; background: #29382e; box-shadow: var(--shadow); font-size: 13px; transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 850px) {
+      .hero { grid-template-columns: 1.1fr .7fr; gap: 10px; padding-top: 41px; }
+      .plate { width: 180px; height: 180px; font-size: 80px; }
+      .app-grid { grid-template-columns: 1fr; }
+      .result-panel { min-height: 375px; }
+      .empty-state { min-height: 250px; }
+    }
+    @media (max-width: 580px) {
+      .shell { width: min(100% - 28px, 480px); }
+      header { min-height: 68px; }
+      .header-note { font-size: 11px; }
+      .hero { grid-template-columns: 1fr; gap: 3px; padding: 23px 0 14px; }
+      .hero h1 { margin: 7px 0 0; font-size: 31px; letter-spacing: -.7px; }
+      .hero-copy, .hero-visual, .eyebrow { display: none; }
+      .app-grid { gap: 14px; padding-bottom: 35px; }
+      .form-panel, .result-panel { padding: 19px; border-radius: 21px; }
+      .section-head { align-items: center; flex-direction: row; }
+      .mode-switch { width: 100%; }
+      .mode-switch button { flex: 1; }
+      .section-head > div:first-child { display: none; }
+      .field-label { margin-top: 16px; }
+      .field-help { font-size: 11px; }
+      .result-panel { min-height: 355px; }
+      .feedback-panel { grid-template-columns: 1fr; gap: 14px; padding: 19px; border-radius: 21px; }
+      .feedback-actions { align-items: stretch; flex-direction: column; }
+      .feedback-submit { width: 100%; }
+      footer { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark">✳</span> <span>Foodie</span></div>
+      <div class="header-note">好好吃飯，少一點猶豫 <span aria-hidden="true">✦</span></div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">LESS THINKING, MORE EATING</div>
+          <h1>今天吃什麼？<br><em>交給 Foodie</em></h1>
+          <p class="hero-copy">一個人也好，揪大家一起也好。選好條件，附近的好味道就來報到。</p>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="plate">🍜</div>
+          <div class="float-note one">選擇困難？<b>交給我！</b> ✨</div>
+          <div class="float-note two">附近好味道 <b>＋</b> 好心情</div>
+        </div>
+      </section>
+
+      <section class="app-grid" aria-label="餐廳推薦設定">
+        <div class="panel form-panel">
+          <div class="section-head">
+            <div><h2>設定你的選擇</h2></div>
+            <div class="mode-switch" role="tablist" aria-label="用餐模式">
+              <button class="active" id="soloTab" role="tab" aria-selected="true">🙋 自己吃</button>
+              <button id="groupTab" role="tab" aria-selected="false">🫶 揪團吃</button>
+            </div>
+          </div>
+
+          <label class="field-label" for="location">想在哪裡吃？</label>
+          <div class="location-row">
+            <input class="location-input" id="location" type="text" value="台北市大安區" placeholder="輸入地點，例如：台北車站">
+            <button class="icon-button" id="locateButton" type="button" aria-label="使用目前位置" title="使用目前位置">⌖</button>
+          </div>
+          <p class="field-help" id="locationHelp">可輸入地點或使用定位</p>
+          <div class="field-help" style="display:flex;align-items:center;gap:8px;margin-top:9px"><span>範圍</span><select id="radius" aria-label="搜尋範圍" style="border:1px solid #eee9df;border-radius:9px;padding:5px 8px;color:#536155;background:white"><option value="3">3 km</option><option value="5" selected>5 km</option><option value="10">10 km</option></select></div>
+
+          <label class="field-label">用餐時段</label>
+          <div class="option-row" id="mealPeriods" role="group" aria-label="選擇用餐時段"></div>
+
+          <div id="soloPreferences">
+            <label class="field-label">今天想吃什麼？</label>
+            <div class="option-row" id="soloCuisines"></div>
+            <div class="custom-entry"><input class="custom-input" id="soloCuisineInput" placeholder="自訂口味，例如：泰式料理" aria-label="自訂口味"><button class="custom-add" id="addSoloCuisine" type="button">加入口味</button></div>
+            <div class="option-row" id="soloCustomCuisines"></div>
+
+            <label class="field-label">每人預算</label>
+            <div class="option-row budget-row" id="soloBudgets"></div>
+            <div class="custom-entry"><input class="custom-input money" id="soloBudgetInput" type="number" min="1" max="1000000" inputmode="numeric" placeholder="自訂金額" aria-label="自訂預算（元）"><button class="custom-add" id="setSoloBudget" type="button">使用自訂預算</button></div>
+
+            <label class="field-label">有需要避開的嗎？</label>
+            <div class="option-row constraints" id="soloAvoids"></div>
+            <div class="custom-entry"><input class="custom-input" id="soloAvoidInput" placeholder="自訂忌口，例如：香菜" aria-label="自訂忌口"><button class="custom-add" id="addSoloAvoid" type="button">加入忌口</button></div>
+            <div class="option-row" id="soloCustomAvoids"></div>
+          </div>
+
+          <div id="groupPreferences" hidden>
+            <div class="group-intro">
+              <div><div class="field-label" id="groupTitle">大家各自選喜歡的條件</div><div class="group-hint" id="groupHint">不限類型代表都可以接受，Foodie 會找共同選項。</div></div>
+              <button class="text-button" id="addPerson" type="button">＋ 加一位</button>
+            </div>
+            <div class="share-panel" id="sharePanel">
+              <p>建立房間，邀請朋友用連結或代碼加入。</p>
+              <div class="share-actions"><button class="share-button" id="createInvite" type="button">↗ 建立共享聚餐</button></div>
+              <div class="room-details" id="roomDetails" hidden>
+                <div class="room-code-line"><span>聚餐代碼</span><strong class="room-code" id="roomCodeDisplay"></strong><button class="share-button secondary" id="copyRoomCode" type="button">複製代碼</button></div>
+                <div class="import-row"><input class="custom-input room-link" id="roomUrlInput" readonly aria-label="共享聚餐連結"><button class="share-button secondary" id="copyRoomLink" type="button">複製連結</button></div>
+              </div>
+              <div class="import-row"><input class="custom-input" id="roomCodeInput" placeholder="加入朋友的聚餐：輸入代碼" aria-label="聚餐代碼"><button class="share-button secondary" id="joinRoom" type="button">加入</button></div>
+              <button class="leave-room" id="leaveRoom" type="button" hidden>← 返回用餐模式</button>
+              <p class="room-status" id="roomStatus">正在連線 Foodie 雲端服務…</p>
+            </div>
+            <div class="people-list" id="peopleList"></div>
+            <div class="member-summary-list" id="remoteMembers"></div>
+          </div>
+
+          <button class="go-button" id="decideButton" type="button"><span>✦</span> 幫我決定今天吃什麼 <span>→</span></button>
+        </div>
+
+        <div class="panel result-panel" id="resultPanel" aria-live="polite">
+          <div class="result-heading">
+            <div><h2 id="resultTitle">好吃的，正在等你</h2><p id="resultSubtitle">選好條件，Foodie 幫你挑。</p></div>
+            <span class="sparkle" aria-hidden="true">✦</span>
+          </div>
+          <div id="resultContent">
+            <div class="empty-state">
+              <div class="empty-illustration">🥢</div>
+              <h3>不用想太久，吃頓好的吧</h3>
+              <p>設定地點、口味和預算，我們一起找到今天的好選擇。</p>
+            </div>
+          </div>
+          <p class="google-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>
+          <p class="data-note">使用免費開放地圖資料；依口味標籤與距離排序。資料完整度因地區而異，價格、營業時段與忌口請再向店家確認。</p>
+        </div>
+      </section>
+
+      <section class="panel feedback-panel" aria-labelledby="feedbackTitle">
+        <div class="feedback-copy">
+          <h2 id="feedbackTitle">給 Foodie 一點回饋</h2>
+          <p>使用上遇到問題，或有想新增的功能，都歡迎告訴我們。</p>
+        </div>
+        <form class="feedback-form" id="feedbackForm">
+          <div>
+            <label for="feedbackCategory">回饋類型</label>
+            <select id="feedbackCategory" name="category">
+              <option value="使用體驗">使用體驗</option>
+              <option value="店家資訊">店家資訊</option>
+              <option value="功能建議">功能建議</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div>
+            <label for="feedbackMessage">你的回饋</label>
+            <textarea id="feedbackMessage" name="message" maxlength="1000" required placeholder="請描述你的想法或遇到的情況"></textarea>
+          </div>
+          <div class="feedback-actions">
+            <div>
+              <p class="feedback-note">回饋會儲存在 Foodie Google 試算表，不需留下姓名或聯絡方式。</p>
+              <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></p>
+            </div>
+            <button class="feedback-submit" id="feedbackSubmit" type="submit">送出回饋</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer><span>Foodie · 把選擇變簡單，把好好吃飯留下來。</span><span>店家清單直接顯示於本頁；搜尋使用 OpenStreetMap 開放資料，無需 Google API 金鑰。</span></footer>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      const cuisines = ["不限", "日式", "台式", "韓式", "義式", "火鍋", "素食", "早午餐", "燒肉"];
+      const mealPeriods = ["早餐", "早午餐", "午餐", "晚餐", "宵夜"];
+      const budgets = [300, 500, 800];
+      const avoids = ["不吃牛", "素食", "不辣", "無麩質"];
+      let restaurants = [];
+      const params = new URLSearchParams(window.location.search);
+      const roomFromUrl = params.get("room") || "";
+      const joinMode = Boolean(roomFromUrl);
+      const sessionId = getHostSessionId();
+      const state = {
+        mode: joinMode ? "group" : "solo",
+        joinMode: joinMode,
+        mealPeriod: mealPeriods.includes(params.get("meal")) ? params.get("meal") : "晚餐",
+        solo: createPerson(""),
+        people: joinMode ? [createPerson("")] : loadHostPeople(),
+        roomCode: "",
+        roomConnected: false,
+        memberId: "",
+        roomMembers: [],
+        roomPollTimer: null,
+        roomSyncTimer: null,
+        lastRoomSyncAt: 0,
+        serverInfo: null,
+        restaurantCount: 0,
+        locationLabel: "",
+        results: [],
+        nextPageToken: "",
+        searchParams: null,
+        searching: false,
+        chosen: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char]));
+      const tag = (value) => ({ "不吃牛": "nonbeef", "素食": "vegetarian", "不辣": "mild", "無麩質": "glutenfree" }[value]);
+      const budgetLabel = (value) => "每人 $" + value + " 內";
+
+      function createPerson(name) {
+        return { name: name || "", budget: 500, budgetCustom: false, budgetDraft: "", cuisine: "不限", cuisines: [], customCuisines: [], avoid: [], customAvoid: [], replyId: "" };
+      }
+
+      function getHostSessionId() {
+        try {
+          let id = localStorage.getItem("foodie_host_session_id");
+          if (!id) {
+            id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : "fd-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+            localStorage.setItem("foodie_host_session_id", id);
+          }
+          return id;
+        } catch (error) { return "fd-" + Date.now().toString(36); }
+      }
+
+      function loadHostPeople() {
+        try {
+          const raw = localStorage.getItem("foodie_people_" + sessionId);
+          const saved = raw ? JSON.parse(raw) : null;
+          return Array.isArray(saved) && saved.length ? saved.map((source) => {
+            const person = createPerson(source && source.name || "");
+            Object.assign(person, source || {});
+            person.name = String(person.name || "");
+            person.budget = Number(person.budget) || 500;
+            person.cuisines = Array.isArray(person.cuisines) ? person.cuisines : [];
+            person.customCuisines = Array.isArray(person.customCuisines) ? person.customCuisines : [];
+            person.avoid = Array.isArray(person.avoid) ? person.avoid : [];
+            person.customAvoid = Array.isArray(person.customAvoid) ? person.customAvoid : [];
+            person.budgetCustom = Boolean(person.budgetCustom);
+            person.budgetDraft = String(person.budgetDraft || "");
+            person.replyId = String(person.replyId || "");
+            return person;
+          }) : [createPerson("我")];
+        } catch (error) { return [createPerson("我")]; }
+      }
+
+      function saveHostPeople() {
+        if (state.joinMode) return;
+        try { localStorage.setItem("foodie_people_" + sessionId, JSON.stringify(state.people)); } catch (error) { /* Storage may be disabled in private browsing. */ }
+      }
+
+      function renderChoiceChips(target, values, selected, type, personIndex) {
+        $(target).innerHTML = values.map((value) => {
+          const active = type === "soloCuisine" ? selected === value : selected.includes(value);
+          const safeValue = esc(value);
+          return '<button type="button" class="chip' + (active ? " selected" : "") + '" data-type="' + type + '" data-value="' + safeValue + '"' + (personIndex == null ? "" : ' data-person="' + personIndex + '"') + '>' + safeValue + '</button>';
+        }).join("");
+      }
+
+      function renderCustomTags(target, values, type, personIndex) {
+        $(target).innerHTML = values.map((value) => '<span class="custom-tag">' + esc(value) + '<button type="button" data-remove-custom="' + type + '" data-value="' + esc(value) + '"' + (personIndex == null ? "" : ' data-person="' + personIndex + '"') + ' aria-label="移除 ' + esc(value) + '">×</button></span>').join("");
+      }
+
+      function renderMealPeriods() {
+        $("mealPeriods").innerHTML = mealPeriods.map((value) => '<button type="button" class="chip' + (state.mealPeriod === value ? " selected" : "") + '" data-type="mealPeriod" data-value="' + value + '" aria-pressed="' + (state.mealPeriod === value) + '">' + value + '</button>').join("");
+      }
+
+      function renderSolo() {
+        renderChoiceChips("soloCuisines", cuisines, state.solo.customCuisines.length && state.solo.cuisine === "不限" ? "" : state.solo.cuisine, "soloCuisine");
+        const budgetChips = $("soloBudgets");
+        budgetChips.innerHTML = budgets.map((value) => '<button type="button" class="chip' + (!state.solo.budgetCustom && state.solo.budget === value ? " selected" : "") + '" data-type="soloBudget" data-value="' + value + '">' + budgetLabel(value) + '</button>').join("");
+        renderChoiceChips("soloAvoids", avoids, state.solo.avoid, "soloAvoid");
+        renderCustomTags("soloCustomCuisines", state.solo.customCuisines, "cuisine");
+        renderCustomTags("soloCustomAvoids", state.solo.customAvoid, "avoid");
+        $("soloBudgetInput").value = state.solo.budgetDraft || (state.solo.budgetCustom ? state.solo.budget : "");
+        $("setSoloBudget").classList.toggle("selected", state.solo.budgetCustom);
+      }
+
+      function renderPeople() {
+        const editablePeople = state.roomCode ? state.people.slice(0, 1) : state.people;
+        $("peopleList").innerHTML = editablePeople.map((person, index) => {
+          const categoryButtons = ["日式", "台式", "韓式", "義式", "火鍋", "素食", "早午餐", "燒肉", "不限"].map((value) => {
+            const active = value === "不限" ? person.cuisines.length === 0 && person.customCuisines.length === 0 : person.cuisines.includes(value);
+            return '<button type="button" class="mini-chip' + (active ? " selected" : "") + '" data-type="personCuisine" data-person="' + index + '" data-value="' + value + '">' + value + '</button>';
+          }).join("");
+          const avoidButtons = avoids.map((value) => '<button type="button" class="mini-chip' + (person.avoid.includes(value) ? " selected" : "") + '" data-type="personAvoid" data-person="' + index + '" data-value="' + value + '">' + value + '</button>').join("");
+          return '<div class="person-card"><div class="person-top"><span class="person-dot">' + (index + 1) + '</span><input class="person-name" aria-label="用餐者名稱" placeholder="用餐者名稱" value="' + esc(person.name) + '" data-person-name="' + index + '" maxlength="12">' + (!state.joinMode && state.people.length > 1 ? '<button class="remove-person" type="button" data-remove="' + index + '" aria-label="移除用餐者">×</button>' : "") + '</div><div class="person-controls"><span class="mini-label">預算</span>' + budgets.map((value) => '<button type="button" class="mini-chip' + (!person.budgetCustom && person.budget === value ? " selected" : "") + '" data-type="personBudget" data-person="' + index + '" data-value="' + value + '">$' + value + '</button>').join("") + '</div><div class="custom-entry"><input class="custom-input money" type="number" min="1" max="1000000" inputmode="numeric" placeholder="自訂金額" aria-label="' + esc(person.name || "用餐者") + '的自訂預算" value="' + (person.budgetDraft || (person.budgetCustom ? person.budget : "")) + '" data-person-budget-input="' + index + '"><button class="custom-add' + (person.budgetCustom ? ' selected' : '') + '" type="button" data-set-person-budget="' + index + '">使用自訂預算</button></div><div class="person-controls"><span class="mini-label">口味</span>' + categoryButtons + '</div><div class="custom-entry"><input class="custom-input" placeholder="其他口味，例如：泰式料理" aria-label="' + esc(person.name || "用餐者") + '的自訂口味" data-person-cuisine-input="' + index + '"><button class="custom-add" type="button" data-add-person-cuisine="' + index + '">加入口味</button></div><div class="option-row">' + person.customCuisines.map((value) => '<span class="custom-tag">' + esc(value) + '<button type="button" data-remove-custom="personCuisine" data-person="' + index + '" data-value="' + esc(value) + '" aria-label="移除 ' + esc(value) + '">×</button></span>').join("") + '</div><div class="person-controls"><span class="mini-label">忌口</span>' + avoidButtons + '</div><div class="custom-entry"><input class="custom-input" placeholder="自訂忌口，例如：香菜" aria-label="' + esc(person.name || "用餐者") + '的自訂忌口" data-person-avoid-input="' + index + '"><button class="custom-add" type="button" data-add-person-avoid="' + index + '">加入忌口</button></div><div class="option-row">' + person.customAvoid.map((value) => '<span class="custom-tag">' + esc(value) + '<button type="button" data-remove-custom="personAvoid" data-person="' + index + '" data-value="' + esc(value) + '" aria-label="移除 ' + esc(value) + '">×</button></span>').join("") + '</div></div>';
+        }).join("");
+        const others = state.roomCode ? state.roomMembers.filter((member) => member.memberId !== state.memberId) : [];
+        $("remoteMembers").innerHTML = others.map((member) => '<div class="member-summary"><strong>' + esc(member.name || "用餐者") + '</strong><span>預算 $' + Number(member.budget || 0).toLocaleString("zh-TW") + '</span><span>' + esc([].concat(member.cuisines || [], member.customCuisines || []).join("、") || "口味不限") + '</span><span>' + esc([].concat(member.avoid || [], member.customAvoid || []).length ? "已填忌口" : "無忌口") + '</span></div>').join("");
+        $("addPerson").hidden = state.joinMode || Boolean(state.roomCode);
+        $("sharePanel").hidden = false;
+        $("createInvite").hidden = Boolean(state.roomCode);
+        $("roomDetails").hidden = !state.roomCode;
+        $("roomCodeInput").parentElement.hidden = Boolean(state.roomCode);
+        $("leaveRoom").hidden = !state.joinMode;
+        if (state.roomCode) {
+          $("roomCodeDisplay").textContent = state.roomCode;
+          $("groupHint").textContent = "共享房間已開啟；目前 " + state.roomMembers.length + " 位加入者的偏好會共同排序。";
+          $("roomStatus").textContent = "偏好會自動同步；房間在伺服器重啟前有效。";
+        } else if (state.joinMode) {
+          $("groupTitle").textContent = "加入這場聚餐";
+          $("groupHint").textContent = "加入房間後，填寫你的偏好；大家會出現在同一份聚餐中。";
+        } else {
+          $("groupTitle").textContent = "大家各自選喜歡的條件";
+          $("groupHint").textContent = "不限類型代表都可以接受；也可建立共享房間讓朋友各自加入。";
+        }
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        const solo = mode === "solo";
+        $("soloTab").classList.toggle("active", solo);
+        $("groupTab").classList.toggle("active", !solo);
+        $("soloTab").setAttribute("aria-selected", String(solo));
+        $("groupTab").setAttribute("aria-selected", String(!solo));
+        $("soloPreferences").hidden = !solo;
+        $("groupPreferences").hidden = solo;
+        $("decideButton").innerHTML = state.joinMode && !state.roomCode ? '<span>✦</span> 正在加入共享聚餐… <span></span>' : (solo ? '<span>✦</span> 幫我決定今天吃什麼 <span>→</span>' : '<span>✦</span> 找到我們的共同好選擇 <span>→</span>');
+      }
+
+      function getPrefs() {
+        if (state.roomCode) {
+          const local = state.people[0];
+          const members = state.roomMembers.slice();
+          const index = members.findIndex((member) => member.memberId === state.memberId);
+          if (index >= 0) members[index] = Object.assign({}, members[index], local);
+          else if (local) members.push(local);
+          return members;
+        }
+        if (state.mode === "solo") return [Object.assign({}, state.solo, { cuisines: state.solo.cuisine === "不限" ? [] : [state.solo.cuisine] })];
+        return state.people;
+      }
+
+      function selectedCuisines() {
+        return Array.from(new Set(getPrefs().flatMap((person) => [].concat(person.cuisines || [], person.customCuisines || [])).filter((item) => item && item !== "不限"))).slice(0, 8);
+      }
+
+      function restaurantCard(restaurant, rank) {
+        const exactAddress = restaurant.address || "";
+        const address = exactAddress || restaurant.area || "地址未提供";
+        const copyAddress = exactAddress ? '<button class="copy-address-button" type="button" data-copy-address="' + esc(exactAddress) + '" aria-label="複製店家地址">複製地址</button>' : "";
+        const distance = Number.isFinite(Number(restaurant.distance)) ? Number(restaurant.distance).toFixed(1) + " km" : "距離未提供";
+        return '<article class="ranked-card"><div class="rank-line"><span class="rank-badge">' + (rank === 1 ? '✦ #1 最相關' : '#' + rank + ' 相關選項') + '</span><span class="match-score">' + esc(restaurant.cuisine || "附近店家") + '</span></div><div class="restaurant-main"><div class="restaurant-art">' + esc(restaurant.emoji || "🍽️") + '</div><div class="restaurant-info"><h3>' + esc(restaurant.name) + '</h3><p>' + esc(restaurant.area || "附近") + ' · ' + esc(distance) + '</p></div></div><div class="address-row"><p class="why">' + esc(address) + '</p>' + copyAddress + '</div></article>';
+      }
+
+      function showResultMessage(title, message, emoji) {
+        $("resultTitle").textContent = title;
+        $("resultSubtitle").textContent = "店家清單會直接顯示在這個頁面。";
+        $("resultContent").innerHTML = '<div class="no-results"><div class="emoji">' + esc(emoji || "🍽️") + '</div><h3>' + esc(title) + '</h3><p>' + esc(message) + '</p></div>';
+      }
+
+      function renderRestaurantResults() {
+        const count = state.results.length;
+        $("resultTitle").textContent = count ? "找到 " + count + " 家附近店家" : "這個範圍暫時沒有結果";
+        $("resultSubtitle").textContent = (state.locationLabel || $("location").value.trim()) + " · 口味符合度優先，再依距離排序";
+        if (!count) {
+          const more = state.nextPageToken ? '<button class="load-more-button" id="loadMoreButton" type="button">繼續載入相關店家</button>' : "";
+          $("resultContent").innerHTML = '<div class="no-results"><div class="emoji">🔎</div><h3>這個範圍沒有已標記的符合店家</h3><p>開放地圖資料可能尚未標記這類口味；可擴大範圍或調整條件。</p></div>' + more;
+          return;
+        }
+        const cards = state.results.map((restaurant, index) => restaurantCard(restaurant, index + 1)).join("");
+        const more = state.nextPageToken ? '<button class="load-more-button" id="loadMoreButton" type="button">載入更多店家</button>' : "";
+        $("resultContent").innerHTML = '<div class="ranked-list">' + cards + '</div>' + more;
+      }
+
+      async function searchRestaurants(loadMore) {
+        if (state.searching) return;
+        if (loadMore && (!state.nextPageToken || !state.searchParams)) return;
+        const location = $("location").value.trim();
+        if (!location) {
+          showToast("先輸入想用餐的地點吧！");
+          $("location").focus();
+          return;
+        }
+        if (state.joinMode && !state.roomCode) { showToast("先加入共享聚餐，才能和大家一起排序。"); return; }
+        if (state.roomCode && !state.roomConnected) { showToast("正在連線共享聚餐，請稍後再試。"); return; }
+        if (window.location.protocol === "file:") {
+          showResultMessage("請從網頁網址開啟 Foodie", "請透過 GitHub Pages 網址開啟本頁，再搜尋附近店家。", "🖥️");
+          return;
+        }
+
+        state.searching = true;
+        $("decideButton").disabled = true;
+        const loadMoreButton = $("loadMoreButton");
+        if (loadMoreButton) loadMoreButton.disabled = true;
+        if (!loadMore) {
+          state.results = [];
+          state.nextPageToken = "";
+          state.searchParams = {
+            location: location,
+            radius: $("radius").value,
+            cuisines: selectedCuisines(),
+            mealPeriod: state.mealPeriod
+          };
+          $("resultTitle").textContent = "正在搜尋附近店家…";
+          $("resultSubtitle").textContent = "依你選的地點與口味整理相關結果。";
+          $("resultContent").innerHTML = '<div class="loading-state">正在搜尋附近店家…</div>';
+        } else if (loadMoreButton) {
+          loadMoreButton.textContent = "正在載入…";
+        }
+
+        try {
+          const query = state.searchParams;
+          const response = await apiRequest("/api/restaurants", {
+            method: "POST",
+            body: JSON.stringify({
+              location: query.location,
+              radius: query.radius,
+              cuisines: query.cuisines,
+              mealPeriod: query.mealPeriod,
+              pageToken: loadMore ? state.nextPageToken : ""
+            })
+          });
+          const incoming = Array.isArray(response.restaurants) ? response.restaurants : [];
+          if (loadMore) {
+            const seen = new Set(state.results.map((item) => item.id));
+            state.results = state.results.concat(incoming.filter((item) => !seen.has(item.id)));
+          } else {
+            state.results = incoming;
+          }
+          state.nextPageToken = response.nextPageToken || "";
+          state.locationLabel = response.locationLabel || location;
+          state.restaurantCount = state.results.length;
+          renderRestaurantResults();
+        } catch (error) {
+          showResultMessage("目前無法載入店家", error.message || "請稍後再搜尋。", "⚠️");
+        } finally {
+          state.searching = false;
+          $("decideButton").disabled = false;
+        }
+        if (window.innerWidth < 851) $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function showResults() {
+        return searchRestaurants(false);
+      }
+
+      function cleanBaseUrl() {
+        const url = new URL(window.location.href);
+        url.search = "";
+        url.hash = "";
+        return url;
+      }
+
+      async function copyOrShare(url, message) {
+        try {
+          if (navigator.share) await navigator.share({ title: "Foodie 美食選擇困難救星", text: message, url: url });
+          else if (navigator.clipboard) { await navigator.clipboard.writeText(url); showToast("連結已複製，可以傳給朋友囉！"); }
+          else { window.prompt("請複製連結分享給朋友：", url); }
+        } catch (error) {
+          if (error && error.name !== "AbortError") { window.prompt("請複製連結分享給朋友：", url); }
+        }
+      }
+
+      function appsScriptRequest(path, payload) {
+        const endpoint = String(window.FOODIE_API_URL || "").trim();
+        if (!endpoint || endpoint.indexOf("PASTE_APPS_SCRIPT_WEB_APP_URL") !== -1) {
+          return Promise.reject(new Error("雲端服務尚未設定，請先完成 Apps Script 部署。"));
+        }
+        return new Promise((resolve, reject) => {
+          const callback = "foodieJsonp_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+          const url = new URL(endpoint);
+          url.searchParams.set("path", path);
+          url.searchParams.set("callback", callback);
+          if (payload && Object.keys(payload).length) url.searchParams.set("payload", JSON.stringify(payload));
+          const script = document.createElement("script");
+          const timeout = setTimeout(() => finish(new Error("雲端服務回應逾時，請稍後再試。")), 65000);
+          function finish(error, data) {
+            clearTimeout(timeout);
+            delete window[callback];
+            script.remove();
+            if (error) reject(error); else if (data && data.error) reject(new Error(data.error)); else resolve(data || {});
+          }
+          window[callback] = (data) => finish(null, data);
+          script.onerror = () => finish(new Error("無法連線 Google Apps Script，請確認部署網址與網路。"));
+          script.src = url.toString();
+          document.head.appendChild(script);
+        });
+      }
+
+      async function sendAppsScriptWrite(path, body) {
+        const endpoint = String(window.FOODIE_API_URL || "").trim();
+        if (!endpoint || endpoint.indexOf("PASTE_APPS_SCRIPT_WEB_APP_URL") !== -1) {
+          throw new Error("雲端服務尚未設定，請先完成 Apps Script 部署。");
+        }
+        await fetch(endpoint, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify({ path: path, body: body })
+        });
+      }
+
+      async function apiRequest(path, options) {
+        const settings = options || {};
+        const method = String(settings.method || "GET").toUpperCase();
+        if (!window.FOODIE_API_URL) {
+          const response = await fetch(path, Object.assign({ headers: { "Content-Type": "application/json" } }, settings));
+          let data = {};
+          try { data = await response.json(); } catch (error) { /* Report a friendly error below. */ }
+          if (!response.ok) throw new Error(data.error || "共享服務暫時無法使用。");
+          return data;
+        }
+        if (method === "GET") return appsScriptRequest(path, {});
+
+        const body = settings.body ? JSON.parse(settings.body) : {};
+        if (path === "/api/restaurants") return appsScriptRequest(path, body);
+        if (path === "/api/rooms") {
+          body.code = body.code || makeRoomCode();
+          await sendAppsScriptWrite(path, body);
+          return appsScriptRequest("/api/rooms/" + encodeURIComponent(body.code), {});
+        }
+        if (path.indexOf("/members") !== -1) {
+          await sendAppsScriptWrite(path, body);
+          const roomCode = path.split("/")[3];
+          return appsScriptRequest("/api/rooms/" + encodeURIComponent(roomCode), {});
+        }
+        if (path === "/api/feedback") {
+          body.id = makeId();
+          await sendAppsScriptWrite(path, body);
+          const status = await appsScriptRequest("/api/feedback/status", { id: body.id });
+          if (!status.saved) throw new Error("回饋尚未寫入 Google 試算表，請稍後再試。");
+          return { message: "謝謝你，回饋已送出。" };
+        }
+        throw new Error("雲端服務不支援這項操作。");
+      }
+
+      function makeRoomCode() {
+        const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+        const bytes = new Uint8Array(6);
+        window.crypto.getRandomValues(bytes);
+        return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
+      }
+
+      function makeId() {
+        return window.crypto && crypto.randomUUID ? crypto.randomUUID() : "member-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      }
+
+      function memberIdFor(code) {
+        const key = "foodie_member_" + code;
+        try {
+          let id = localStorage.getItem(key);
+          if (!id) { id = makeId(); localStorage.setItem(key, id); }
+          return id;
+        } catch (error) { return makeId(); }
+      }
+
+      function draftKey(code, memberId) { return "foodie_draft_" + code + "_" + memberId; }
+
+      function loadRoomDraft(code, memberId, fallback) {
+        try {
+          const raw = localStorage.getItem(draftKey(code, memberId));
+          if (raw) return Object.assign(createPerson("朋友"), JSON.parse(raw));
+        } catch (error) { /* Start with the current local preferences if storage is unavailable. */ }
+        return fallback;
+      }
+
+      function saveRoomDraft() {
+        if (!state.roomCode || !state.memberId || !state.people[0]) return;
+        try { localStorage.setItem(draftKey(state.roomCode, state.memberId), JSON.stringify(state.people[0])); } catch (error) { /* Local persistence is optional. */ }
+      }
+
+      function roomLink(code) {
+        let url = cleanBaseUrl();
+        const host = url.hostname.toLowerCase();
+        if (url.protocol === "file:" || host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0") {
+          if (!state.serverInfo || !state.serverInfo.lanHost) return "";
+          url = new URL("http://" + state.serverInfo.lanHost + ":" + state.serverInfo.port + "/foodie.html");
+        }
+        url.searchParams.set("room", code);
+        url.searchParams.set("loc", $("location").value.trim());
+        url.searchParams.set("radius", $("radius").value);
+        url.searchParams.set("meal", state.mealPeriod);
+        return url.toString();
+      }
+
+      function updateRoomUrl(code) {
+        if (window.location.protocol === "file:") return;
+        const url = cleanBaseUrl();
+        url.searchParams.set("room", code);
+        url.searchParams.set("loc", $("location").value.trim());
+        url.searchParams.set("radius", $("radius").value);
+        url.searchParams.set("meal", state.mealPeriod);
+        history.replaceState(null, "", url.toString());
+      }
+
+      function renderRemoteMembers() {
+        const others = state.roomCode ? state.roomMembers.filter((member) => member.memberId !== state.memberId) : [];
+        $("remoteMembers").innerHTML = others.map((member) => '<div class="member-summary"><strong>' + esc(member.name || "用餐者") + '</strong><span>預算 $' + Number(member.budget || 0).toLocaleString("zh-TW") + '</span><span>' + esc([].concat(member.cuisines || [], member.customCuisines || []).join("、") || "口味不限") + '</span><span>' + esc([].concat(member.avoid || [], member.customAvoid || []).length ? "已填忌口" : "無忌口") + '</span></div>').join("");
+        if (state.roomCode) $("groupHint").textContent = "共享房間已開啟；目前 " + state.roomMembers.length + " 位加入者的偏好會共同排序。";
+      }
+
+      function applyRoomData(data) {
+        state.roomMembers = Array.isArray(data.members) ? data.members : [];
+        state.roomConnected = true;
+        if (data.location) $("location").value = data.location;
+        if (["3", "5", "10"].includes(String(data.radius))) $("radius").value = String(data.radius);
+        if (mealPeriods.includes(data.mealPeriod)) state.mealPeriod = data.mealPeriod;
+        renderMealPeriods();
+        $("location").readOnly = true;
+        $("radius").disabled = true;
+        $("locateButton").disabled = true;
+        $("roomCodeDisplay").textContent = state.roomCode;
+        $("roomUrlInput").value = roomLink(state.roomCode) || "請透過 GitHub Pages 網址開啟本頁，再複製邀請連結。";
+        $("roomDetails").hidden = false;
+        $("roomCodeInput").parentElement.hidden = true;
+        $("createInvite").hidden = true;
+        $("roomStatus").textContent = "偏好會自動同步；房間資料暫存於伺服器，伺服器重啟後會清除。";
+        renderRemoteMembers();
+      }
+
+      async function syncMyRoomPrefs(quiet) {
+        if (!state.roomCode || !state.memberId || !state.people[0]) return;
+        const person = state.people[0];
+        saveRoomDraft();
+        try {
+          const data = await apiRequest("/api/rooms/" + encodeURIComponent(state.roomCode) + "/members", {
+            method: "POST",
+            body: JSON.stringify({ memberId: state.memberId, name: person.name || "朋友", budget: person.budget, cuisines: person.cuisines, customCuisines: person.customCuisines, avoid: person.avoid, customAvoid: person.customAvoid, mealPeriod: state.mealPeriod })
+          });
+          state.lastRoomSyncAt = Date.now();
+          applyRoomData(data);
+        } catch (error) {
+          state.roomConnected = false;
+          $("roomStatus").textContent = error.message;
+          if (!quiet) showToast(error.message);
+        }
+      }
+
+      function scheduleRoomSync() {
+        if (!state.roomCode) return;
+        clearTimeout(state.roomSyncTimer);
+        state.roomSyncTimer = setTimeout(() => syncMyRoomPrefs(true), 350);
+      }
+
+      async function refreshRoom(quiet) {
+        if (!state.roomCode) return;
+        if (Date.now() - state.lastRoomSyncAt > 15000) return syncMyRoomPrefs(true);
+        try { applyRoomData(await apiRequest("/api/rooms/" + encodeURIComponent(state.roomCode))); }
+        catch (error) {
+          state.roomConnected = false;
+          $("roomStatus").textContent = error.message;
+          if (!quiet) showToast(error.message);
+        }
+      }
+
+      function startRoomPolling() {
+        clearInterval(state.roomPollTimer);
+        state.roomPollTimer = setInterval(() => refreshRoom(true), 1800);
+      }
+
+      async function enterRoom(code) {
+        const cleanCode = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+        if (!cleanCode) { showToast("請輸入聚餐代碼。"); return; }
+        $("roomStatus").textContent = "正在加入共享聚餐…";
+        try {
+          const data = await apiRequest("/api/rooms/" + encodeURIComponent(cleanCode));
+          state.roomCode = data.code;
+          state.memberId = memberIdFor(state.roomCode);
+          const fallback = state.people[0] || createPerson("朋友");
+          const profile = loadRoomDraft(state.roomCode, state.memberId, fallback);
+          if (!profile.name) profile.name = "朋友";
+          state.people = [profile];
+          state.joinMode = true;
+          state.mode = "group";
+          if (data.location) $("location").value = data.location;
+          if (["3", "5", "10"].includes(String(data.radius))) $("radius").value = String(data.radius);
+          $("soloTab").hidden = true;
+          setMode("group");
+          updateRoomUrl(state.roomCode);
+          applyRoomData(data);
+          renderPeople();
+          await syncMyRoomPrefs(false);
+          startRoomPolling();
+          showToast("已加入共享聚餐；你的偏好會自動同步。");
+        } catch (error) {
+          state.roomConnected = false;
+          $("roomStatus").textContent = error.message;
+          showToast(error.message);
+        }
+      }
+
+      function leaveSharedRoom() {
+        if (state.roomPollTimer) clearInterval(state.roomPollTimer);
+        if (state.roomSyncTimer) clearTimeout(state.roomSyncTimer);
+        state.roomPollTimer = null;
+        state.roomSyncTimer = null;
+        state.roomCode = "";
+        state.roomConnected = false;
+        state.memberId = "";
+        state.roomMembers = [];
+        state.joinMode = false;
+        state.mode = "solo";
+        $("location").readOnly = false;
+        $("radius").disabled = false;
+        $("locateButton").disabled = false;
+        $("soloTab").hidden = false;
+        $("roomCodeInput").value = "";
+        $("roomStatus").textContent = "共享聚餐已離開。";
+        if (window.location.protocol !== "file:") history.replaceState(null, "", cleanBaseUrl().toString());
+        saveHostPeople();
+        setMode("solo");
+        renderPeople();
+        $("resultTitle").textContent = "好吃的，正在等你";
+        $("resultSubtitle").textContent = "選好條件，Foodie 幫你挑。";
+        $("resultContent").innerHTML = '<div class="empty-state"><div class="empty-illustration">🥢</div><h3>今天想吃什麼？</h3><p>選好時段與條件，Foodie 幫你整理推薦。</p></div>';
+        showToast("已返回用餐模式，可以重新選擇自己吃或揪團吃。");
+      }
+
+      async function createGroupInvite() {
+        if (state.roomCode && state.roomConnected) {
+          const link = roomLink(state.roomCode);
+          if (!link) { showToast("請先透過 GitHub Pages 網址開啟本頁。"); return; }
+          await copyOrShare(link, "加入 Foodie 共享聚餐，和大家一起選今天吃什麼。房間代碼：" + state.roomCode);
+          return;
+        }
+        $("roomStatus").textContent = "正在建立共享聚餐…";
+        try {
+          const data = await apiRequest("/api/rooms", { method: "POST", body: JSON.stringify({ code: makeRoomCode(), location: $("location").value.trim(), radius: $("radius").value, mealPeriod: state.mealPeriod }) });
+          const person = state.people[0] || createPerson("我");
+          if (!person.name) person.name = "我";
+          state.people = [person];
+          state.roomCode = data.code;
+          state.memberId = memberIdFor(state.roomCode);
+          state.joinMode = true;
+          state.mode = "group";
+          $("soloTab").hidden = true;
+          setMode("group");
+          updateRoomUrl(state.roomCode);
+          applyRoomData(data);
+          renderPeople();
+          await syncMyRoomPrefs(false);
+          startRoomPolling();
+          const link = roomLink(state.roomCode);
+          if (link) await copyOrShare(link, "加入 Foodie 共享聚餐，和大家一起選今天吃什麼。房間代碼：" + state.roomCode);
+          else showToast("已建立房間。請透過 GitHub Pages 網址開啟本頁再分享。" );
+        } catch (error) {
+          $("roomStatus").textContent = "無法連線共享服務；請確認 Google Apps Script 已完成部署。";
+          showToast(error.message || "無法建立共享聚餐。" );
+        }
+      }
+
+      async function sharePage() {
+        const url = window.location.href;
+        await copyOrShare(url, "我在用 Foodie 找今天要吃的餐廳！一起選。");
+      }
+
+      async function loadServerInfo() {
+        try {
+          state.serverInfo = await apiRequest("/api/info");
+          if (!state.roomCode) $("roomStatus").textContent = "共享服務已連線；建立房間後可分享連結或代碼。";
+          if (state.roomCode) $("roomUrlInput").value = roomLink(state.roomCode);
+        } catch (error) {
+          $("roomStatus").textContent = window.location.protocol === "file:" ? "請透過 GitHub Pages 網址開啟本頁，並確認 Google Apps Script 已部署。" : "雲端服務未連線；請確認 Apps Script 網址設定正確。";
+        }
+      }
+
+      let toastTimer;
+      function showToast(message) {
+        const toast = $("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+      }
+
+      function saveAndRenderGroup() {
+        saveHostPeople();
+        renderPeople();
+        scheduleRoomSync();
+      }
+
+      function addCustomValue(target, value) {
+        const cleaned = value.trim().slice(0, 30);
+        if (!cleaned) { showToast("先輸入內容再加入喔。"); return false; }
+        if (target.some((item) => item.toLocaleLowerCase() === cleaned.toLocaleLowerCase())) { showToast("這個項目已經加過了。"); return false; }
+        target.push(cleaned);
+        return true;
+      }
+
+      function setCustomBudget(person, value) {
+        const amount = Math.floor(Number(value));
+        if (!Number.isFinite(amount) || amount < 1 || amount > 1000000) { showToast("請輸入 1 到 1,000,000 之間的金額。"); return false; }
+        person.budget = amount;
+        person.budgetCustom = true;
+        person.budgetDraft = String(amount);
+        return true;
+      }
+
+      document.addEventListener("click", function (event) {
+        const removeCustom = event.target.closest("[data-remove-custom]");
+        if (removeCustom) {
+          const type = removeCustom.dataset.removeCustom;
+          const value = removeCustom.dataset.value;
+          if (type === "cuisine") state.solo.customCuisines = state.solo.customCuisines.filter((item) => item !== value);
+          if (type === "avoid") state.solo.customAvoid = state.solo.customAvoid.filter((item) => item !== value);
+          if (type === "personCuisine") state.people[Number(removeCustom.dataset.person)].customCuisines = state.people[Number(removeCustom.dataset.person)].customCuisines.filter((item) => item !== value);
+          if (type === "personAvoid") state.people[Number(removeCustom.dataset.person)].customAvoid = state.people[Number(removeCustom.dataset.person)].customAvoid.filter((item) => item !== value);
+          renderSolo();
+          saveAndRenderGroup();
+          return;
+        }
+
+        const addCuisine = event.target.closest("[data-add-person-cuisine]");
+        if (addCuisine) {
+          const index = Number(addCuisine.dataset.addPersonCuisine);
+          const input = $("peopleList").querySelector('[data-person-cuisine-input="' + index + '"]');
+          if (addCustomValue(state.people[index].customCuisines, input.value)) { input.value = ""; saveAndRenderGroup(); }
+          return;
+        }
+        const addAvoid = event.target.closest("[data-add-person-avoid]");
+        if (addAvoid) {
+          const index = Number(addAvoid.dataset.addPersonAvoid);
+          const input = $("peopleList").querySelector('[data-person-avoid-input="' + index + '"]');
+          if (addCustomValue(state.people[index].customAvoid, input.value)) { input.value = ""; saveAndRenderGroup(); }
+          return;
+        }
+        const setPersonBudgetButton = event.target.closest("[data-set-person-budget]");
+        if (setPersonBudgetButton) {
+          const index = Number(setPersonBudgetButton.dataset.setPersonBudget);
+          const input = $("peopleList").querySelector('[data-person-budget-input="' + index + '"]');
+          if (setCustomBudget(state.people[index], input.value)) saveAndRenderGroup();
+          return;
+        }
+
+        const button = event.target.closest("button[data-type]");
+        if (!button) return;
+        const type = button.dataset.type;
+        const value = button.dataset.value;
+        if (type === "mealPeriod") { state.mealPeriod = value; renderMealPeriods(); }
+        if (type === "soloCuisine") { state.solo.cuisine = value; if (value === "不限") state.solo.customCuisines = []; }
+        if (type === "soloBudget") { state.solo.budget = Number(value); state.solo.budgetCustom = false; state.solo.budgetDraft = ""; }
+        if (type === "soloAvoid") {
+          state.solo.avoid = state.solo.avoid.includes(value) ? state.solo.avoid.filter((item) => item !== value) : state.solo.avoid.concat([value]);
+        }
+        if (type.indexOf("person") === 0) {
+          const person = state.people[Number(button.dataset.person)];
+          if (type === "personBudget") { person.budget = Number(value); person.budgetCustom = false; person.budgetDraft = ""; }
+          if (type === "personCuisine") {
+            person.cuisines = value === "不限" ? [] : (person.cuisines.includes(value) ? person.cuisines.filter((item) => item !== value) : person.cuisines.concat([value]));
+            if (value === "不限") person.customCuisines = [];
+          }
+          if (type === "personAvoid") person.avoid = person.avoid.includes(value) ? person.avoid.filter((item) => item !== value) : person.avoid.concat([value]);
+        }
+        renderSolo();
+        saveAndRenderGroup();
+      });
+
+      $("soloTab").addEventListener("click", () => { if (!state.joinMode) setMode("solo"); });
+      $("groupTab").addEventListener("click", () => setMode("group"));
+      $("decideButton").addEventListener("click", showResults);
+      $("resultContent").addEventListener("click", async function (event) {
+        const copyAddressButton = event.target.closest("[data-copy-address]");
+        if (copyAddressButton) {
+          const address = copyAddressButton.dataset.copyAddress;
+          try {
+            if (!navigator.clipboard || !window.isSecureContext) throw new Error("Clipboard API unavailable");
+            await navigator.clipboard.writeText(address);
+            showToast("店家地址已複製。");
+          } catch (error) {
+            window.prompt("請複製店家地址：", address);
+          }
+          return;
+        }
+        if (event.target.closest("#loadMoreButton")) searchRestaurants(true);
+      });
+      $("feedbackForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const submitButton = $("feedbackSubmit");
+        const status = $("feedbackStatus");
+        if (submitButton.disabled) return;
+        submitButton.disabled = true;
+        status.textContent = "送出中…";
+        try {
+          await apiRequest("/api/feedback", {
+            method: "POST",
+            body: JSON.stringify({ category: $("feedbackCategory").value, message: $("feedbackMessage").value.trim() })
+          });
+          $("feedbackMessage").value = "";
+          status.textContent = "謝謝你，回饋已送出。";
+          showToast("回饋已送出，謝謝！");
+        } catch (error) {
+          status.textContent = error.message || "送出失敗，請稍後再試。";
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+      $("addSoloCuisine").addEventListener("click", function () {
+        if (addCustomValue(state.solo.customCuisines, $("soloCuisineInput").value)) { $("soloCuisineInput").value = ""; renderSolo(); }
+      });
+      $("soloCuisineInput").addEventListener("keydown", function (event) { if (event.key === "Enter") { event.preventDefault(); $("addSoloCuisine").click(); } });
+      $("setSoloBudget").addEventListener("click", function () {
+        if (setCustomBudget(state.solo, $("soloBudgetInput").value)) renderSolo();
+      });
+      $("soloBudgetInput").addEventListener("input", function () { state.solo.budgetDraft = this.value; });
+      $("soloBudgetInput").addEventListener("keydown", function (event) { if (event.key === "Enter") { event.preventDefault(); $("setSoloBudget").click(); } });
+      $("addSoloAvoid").addEventListener("click", function () {
+        if (addCustomValue(state.solo.customAvoid, $("soloAvoidInput").value)) { $("soloAvoidInput").value = ""; renderSolo(); }
+      });
+      $("soloAvoidInput").addEventListener("keydown", function (event) { if (event.key === "Enter") { event.preventDefault(); $("addSoloAvoid").click(); } });
+      $("addPerson").addEventListener("click", function () {
+        if (state.people.length >= 8) { showToast("聚餐人數最多先支援 8 位喔。"); return; }
+        state.people.push(createPerson("夥伴 " + state.people.length));
+        saveAndRenderGroup();
+      });
+      $("peopleList").addEventListener("click", function (event) {
+        const remove = event.target.closest("[data-remove]");
+        if (!remove) return;
+        state.people.splice(Number(remove.dataset.remove), 1);
+        saveAndRenderGroup();
+      });
+      $("peopleList").addEventListener("input", function (event) {
+        const input = event.target.closest("[data-person-name]");
+        if (input) { state.people[Number(input.dataset.personName)].name = input.value; saveHostPeople(); scheduleRoomSync(); }
+        const budgetInput = event.target.closest("[data-person-budget-input]");
+        if (budgetInput) { state.people[Number(budgetInput.dataset.personBudgetInput)].budgetDraft = budgetInput.value; saveHostPeople(); }
+      });
+      $("peopleList").addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") return;
+        const cuisineInput = event.target.closest("[data-person-cuisine-input]");
+        const avoidInput = event.target.closest("[data-person-avoid-input]");
+        if (cuisineInput) { event.preventDefault(); $("peopleList").querySelector('[data-add-person-cuisine="' + cuisineInput.dataset.personCuisineInput + '"]').click(); }
+        if (avoidInput) { event.preventDefault(); $("peopleList").querySelector('[data-add-person-avoid="' + avoidInput.dataset.personAvoidInput + '"]').click(); }
+      });
+      $("createInvite").addEventListener("click", createGroupInvite);
+      $("leaveRoom").addEventListener("click", leaveSharedRoom);
+      $("joinRoom").addEventListener("click", () => enterRoom($("roomCodeInput").value));
+      $("roomCodeInput").addEventListener("input", function () { this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12); });
+      $("roomCodeInput").addEventListener("keydown", function (event) { if (event.key === "Enter") { event.preventDefault(); $("joinRoom").click(); } });
+      $("copyRoomCode").addEventListener("click", async function () {
+        if (navigator.clipboard) { await navigator.clipboard.writeText(state.roomCode); showToast("聚餐代碼已複製。"); }
+        else window.prompt("請複製聚餐代碼：", state.roomCode);
+      });
+      $("copyRoomLink").addEventListener("click", function () {
+        const link = roomLink(state.roomCode);
+        if (!link) { showToast("請透過 GitHub Pages 網址開啟本頁。"); return; }
+        copyOrShare(link, "加入 Foodie 共享聚餐，和大家一起選今天吃什麼。房間代碼：" + state.roomCode);
+      });
+      $("locateButton").addEventListener("click", function () {
+        if (!navigator.geolocation) { showToast("這個瀏覽器不支援定位，請手動輸入地點。"); return; }
+        $("locationHelp").textContent = "定位中…";
+        navigator.geolocation.getCurrentPosition(function (position) {
+          const lat = position.coords.latitude.toFixed(4);
+          const lon = position.coords.longitude.toFixed(4);
+          $("location").value = lat + ", " + lon;
+          $("locationHelp").textContent = "已定位";
+          showToast("已取得目前位置。");
+        }, function () {
+          $("locationHelp").textContent = "定位失敗，請手動輸入";
+          showToast("定位未成功，試試手動輸入地點。");
+        }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
+      });
+      $("radius").addEventListener("change", function () {
+        if (state.results.length) {
+          state.results = [];
+          state.nextPageToken = "";
+          state.searchParams = null;
+          showResultMessage("搜尋範圍已更新", "按下搜尋按鈕，重新載入這個範圍內的店家。", "📍");
+        }
+      });
+
+      if (joinMode) {
+        $("location").value = params.get("loc") || $("location").value;
+        $("radius").value = ["3", "5", "10"].includes(params.get("radius")) ? params.get("radius") : "5";
+        if (mealPeriods.includes(params.get("meal"))) state.mealPeriod = params.get("meal");
+        $("soloTab").hidden = true;
+        if (state.people[0]) state.people[0].name = "";
+      }
+      renderMealPeriods();
+      renderSolo();
+      renderPeople();
+      setMode(state.mode);
+      loadServerInfo();
+      if (roomFromUrl) enterRoom(roomFromUrl);
+    })();
+  </script>
+</body>
+</html>

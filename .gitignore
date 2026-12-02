@@ -1,0 +1,4 @@
+.DS_Store
+*.xlsx
+apps-script/.clasp.json
+apps-script/.clasprc.json
