@@ -375,11 +375,13 @@
         "中式": ["chinese", "中式", "中華", "中國"]
       };
       const openMapEndpoints = [
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
         "https://overpass.private.coffee/api/interpreter",
         "https://ovp.dresel.systems/api-as/interpreter",
-        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
         "https://overpass-api.de/api/interpreter"
       ];
+      const geocodeCache = new Map();
+      let nextNominatimRequestAt = 0;
       let restaurants = [];
       const params = new URLSearchParams(window.location.search);
       const roomFromUrl = params.get("room") || "";
@@ -599,11 +601,56 @@
         }
       }
 
+      async function geocodeLocation(location) {
+        const coordinateMatch = String(location || "").match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+        if (coordinateMatch) {
+          const lat = Number(coordinateMatch[1]), lon = Number(coordinateMatch[2]);
+          if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) return { lat: lat, lon: lon, label: "目前位置" };
+          throw new Error("座標格式不正確，請輸入緯度、經度。");
+        }
+
+        const key = String(location || "").trim().toLowerCase();
+        if (geocodeCache.has(key)) return geocodeCache.get(key);
+        const now = Date.now();
+        let slot = Math.max(now, nextNominatimRequestAt);
+        try {
+          slot = Math.max(slot, Number(localStorage.getItem("foodie_nominatim_next_slot") || 0));
+          localStorage.setItem("foodie_nominatim_next_slot", String(slot + 1100));
+        } catch (error) { /* Local storage can be unavailable in private browsing. */ }
+        nextNominatimRequestAt = slot + 1100;
+        if (slot > now) await new Promise((resolve) => setTimeout(resolve, slot - now));
+
+        const url = new URL("https://nominatim.openstreetmap.org/search");
+        url.searchParams.set("format", "jsonv2");
+        url.searchParams.set("limit", "1");
+        url.searchParams.set("accept-language", "zh-TW");
+        url.searchParams.set("q", location);
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+        try {
+          const response = await fetch(url.toString(), {
+            headers: { "Accept-Language": "zh-TW" },
+            cache: "no-store",
+            referrerPolicy: "strict-origin-when-cross-origin",
+            signal: controller.signal
+          });
+          if (!response.ok) throw new Error("地點定位服務回應 HTTP " + response.status + "。");
+          const matches = await response.json();
+          if (!Array.isArray(matches) || !matches.length) throw new Error("找不到這個地點。請試試「縣市＋行政區」或附近地標。");
+          const result = { lat: Number(matches[0].lat), lon: Number(matches[0].lon), label: String(matches[0].display_name || location) };
+          if (!Number.isFinite(result.lat) || !Number.isFinite(result.lon)) throw new Error("地點定位結果不正確，請重新輸入地點。");
+          geocodeCache.set(key, result);
+          return result;
+        } catch (error) {
+          if (error && error.name === "AbortError") throw new Error("地點定位逾時，請稍後再試。");
+          throw error;
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
       async function searchOpenMap(searchParams) {
-        const geocoded = await apiRequest("/api/geocode", {
-          method: "POST",
-          body: JSON.stringify({ location: searchParams.location })
-        });
+        const geocoded = await geocodeLocation(searchParams.location);
         const lat = Number(geocoded.lat), lon = Number(geocoded.lon);
         if (!Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error("地點定位結果不正確，請重新輸入地點。");
         const radius = Number(searchParams.radius) || 5;
