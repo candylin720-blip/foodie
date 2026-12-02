@@ -362,6 +362,24 @@
       const mealPeriods = ["早餐", "早午餐", "午餐", "晚餐", "宵夜"];
       const budgets = [300, 500, 800];
       const avoids = ["不吃牛", "素食", "不辣", "無麩質"];
+      const cuisineTerms = {
+        "韓式": ["korean", "korea", "한국", "한식", "韓式", "韓國", "韓食", "韓味", "bibimbap", "kimchi", "bulgogi", "tteokbokki", "gimbap", "kimbap"],
+        "日式": ["japanese", "japan", "日式", "日本", "壽司", "拉麵", "sushi", "ramen"],
+        "台式": ["taiwanese", "taiwan", "台式", "台灣", "台菜"],
+        "義式": ["italian", "義式", "義大利", "pizza", "pasta"],
+        "火鍋": ["hot pot", "hotpot", "火鍋", "鍋物"],
+        "素食": ["vegetarian", "vegan", "素食", "蔬食"],
+        "早午餐": ["brunch", "breakfast", "早午餐", "早餐"],
+        "燒肉": ["barbecue", "bbq", "grill", "燒肉", "烤肉", "yakitori"],
+        "泰式": ["thai", "泰式", "泰國"],
+        "中式": ["chinese", "中式", "中華", "中國"]
+      };
+      const openMapEndpoints = [
+        "https://ovp.dresel.systems/api-as/interpreter",
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+      ];
       let restaurants = [];
       const params = new URLSearchParams(window.location.search);
       const roomFromUrl = params.get("room") || "";
@@ -384,6 +402,7 @@
         restaurantCount: 0,
         locationLabel: "",
         results: [],
+        allResults: [],
         nextPageToken: "",
         searchParams: null,
         searching: false,
@@ -523,6 +542,126 @@
         return Array.from(new Set(getPrefs().flatMap((person) => [].concat(person.cuisines || [], person.customCuisines || [])).filter((item) => item && item !== "不限"))).slice(0, 8);
       }
 
+      function normalizeCuisineText(value) {
+        return String(value || "").toLowerCase().replace(/[\s　·、，,。._-]/g, "");
+      }
+
+      function cuisineMatchCount(restaurant, selected) {
+        const searchable = normalizeCuisineText([
+          restaurant.name,
+          restaurant.cuisine,
+          restaurant.searchText,
+          (restaurant.cuisineTags || []).join(" ")
+        ].join(" "));
+        return selected.reduce((count, cuisine) => {
+          const wanted = normalizeCuisineText(String(cuisine).replace(/料理|餐廳|美食/g, ""));
+          if (!wanted || wanted === normalizeCuisineText("不限")) return count;
+          const category = Object.keys(cuisineTerms).find((key) => [key].concat(cuisineTerms[key]).map(normalizeCuisineText).includes(wanted));
+          const terms = category ? [category].concat(cuisineTerms[category]) : [wanted];
+          return count + (terms.some((term) => searchable.includes(normalizeCuisineText(term))) ? 1 : 0);
+        }, 0);
+      }
+
+      function cuisineLabel(raw) {
+        const value = String(raw || "").toLowerCase().replace(/_/g, " ");
+        const emojis = { "韓式": "🍲", "日式": "🍱", "台式": "🍚", "義式": "🍝", "火鍋": "🍲", "素食": "🥗", "早午餐": "🥪", "燒肉": "🥩", "泰式": "🍛", "中式": "🥟" };
+        for (const label of Object.keys(cuisineTerms)) {
+          if (cuisineTerms[label].some((term) => value.includes(term.toLowerCase()))) return { label: label, emoji: emojis[label] };
+        }
+        return { label: "餐廳", emoji: "🍽️" };
+      }
+
+      function distanceKm(lat1, lon1, lat2, lon2) {
+        const radians = (value) => value * Math.PI / 180;
+        const p1 = radians(lat1), p2 = radians(lat2);
+        const dlat = radians(lat2 - lat1), dlon = radians(lon2 - lon1);
+        const value = Math.sin(dlat / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dlon / 2) ** 2;
+        return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(Math.max(0, 1 - value)));
+      }
+
+      async function fetchOverpassPayload(endpoint, query) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 18000);
+        try {
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+            body: "data=" + encodeURIComponent(query),
+            cache: "no-store",
+            signal: controller.signal
+          });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          const payload = await response.json();
+          if (!payload || !Array.isArray(payload.elements)) throw new Error("地圖資料格式不正確");
+          return payload;
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
+      async function searchOpenMap(searchParams) {
+        const geocoded = await apiRequest("/api/geocode", {
+          method: "POST",
+          body: JSON.stringify({ location: searchParams.location })
+        });
+        const lat = Number(geocoded.lat), lon = Number(geocoded.lon);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error("地點定位結果不正確，請重新輸入地點。");
+        const radius = Number(searchParams.radius) || 5;
+        const radiusMeters = radius * 1000;
+        const query = "[out:json][timeout:25];(nwr(around:" + radiusMeters + "," + lat + "," + lon + ")[\"amenity\"~\"^(restaurant|fast_food|cafe|food_court|ice_cream)$\"][\"name\"];nwr(around:" + radiusMeters + "," + lat + "," + lon + ")[\"shop\"~\"^(bakery|deli|tea|confectionery)$\"][\"name\"];);out center tags;";
+        let payload = null;
+        const failures = [];
+        for (const endpoint of openMapEndpoints) {
+          try {
+            payload = await fetchOverpassPayload(endpoint, query);
+            break;
+          } catch (error) {
+            failures.push(error && error.message ? error.message : "連線失敗");
+          }
+        }
+        if (!payload) throw new Error("免費地圖搜尋服務暫時無法連線（" + failures.join("、") + "），請稍後再試。");
+
+        const seen = new Set();
+        const ranked = [];
+        payload.elements.forEach((element) => {
+          const tags = element.tags || {};
+          const name = tags["name:zh"] || tags["name:zh-Hant"] || tags.name || tags.brand;
+          const point = element.center || element;
+          if (!name || point.lat == null || point.lon == null) return;
+          const restaurantLat = Number(point.lat), restaurantLon = Number(point.lon);
+          const distance = distanceKm(lat, lon, restaurantLat, restaurantLon);
+          if (!Number.isFinite(distance) || distance > radius) return;
+          const identity = String(name).toLowerCase() + ":" + restaurantLat.toFixed(5) + ":" + restaurantLon.toFixed(5);
+          if (seen.has(identity)) return;
+          seen.add(identity);
+          const rawCuisine = String(tags.cuisine || tags.food || "");
+          const searchText = ["name", "name:zh", "name:zh-Hant", "name:ko", "name:en", "brand", "description", "cuisine", "food"]
+            .map((field) => tags[field] || "").join(" ");
+          const category = cuisineLabel(rawCuisine + " " + searchText);
+          const address = tags["addr:full"] || [tags["addr:city"], tags["addr:district"] || tags["addr:suburb"], tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join("");
+          const restaurant = {
+            id: String(element.type || "poi") + "/" + String(element.id || ""),
+            name: String(name),
+            cuisine: category.label,
+            cuisineTags: rawCuisine.split(";").map((part) => part.trim()).filter(Boolean),
+            area: String(tags["addr:suburb"] || tags["addr:district"] || tags["addr:city_district"] || tags["addr:city"] || searchParams.location),
+            address: String(address),
+            distance: Math.round(distance * 10) / 10,
+            emoji: category.emoji,
+            searchText: searchText,
+            openingHours: String(tags.opening_hours || "")
+          };
+          const matches = cuisineMatchCount(restaurant, searchParams.cuisines || []);
+          if (searchParams.cuisines.length && matches === 0) return;
+          ranked.push({ matches: matches, restaurant: restaurant });
+        });
+        ranked.sort((a, b) => b.matches - a.matches || a.restaurant.distance - b.restaurant.distance || a.restaurant.name.localeCompare(b.restaurant.name, "zh-Hant"));
+        return {
+          restaurants: ranked.map((item) => item.restaurant),
+          locationLabel: geocoded.label || searchParams.location
+        };
+      }
+
       function restaurantCard(restaurant, rank) {
         const exactAddress = restaurant.address || "";
         const address = exactAddress || restaurant.area || "地址未提供";
@@ -573,6 +712,7 @@
         if (loadMoreButton) loadMoreButton.disabled = true;
         if (!loadMore) {
           state.results = [];
+          state.allResults = [];
           state.nextPageToken = "";
           state.searchParams = {
             location: location,
@@ -588,26 +728,19 @@
         }
 
         try {
-          const query = state.searchParams;
-          const response = await apiRequest("/api/restaurants", {
-            method: "POST",
-            body: JSON.stringify({
-              location: query.location,
-              radius: query.radius,
-              cuisines: query.cuisines,
-              mealPeriod: query.mealPeriod,
-              pageToken: loadMore ? state.nextPageToken : ""
-            })
-          });
-          const incoming = Array.isArray(response.restaurants) ? response.restaurants : [];
           if (loadMore) {
-            const seen = new Set(state.results.map((item) => item.id));
-            state.results = state.results.concat(incoming.filter((item) => !seen.has(item.id)));
+            const offset = Number(state.nextPageToken) || state.results.length;
+            const incoming = state.allResults.slice(offset, offset + 20);
+            state.results = state.results.concat(incoming);
+            const nextOffset = offset + incoming.length;
+            state.nextPageToken = nextOffset < state.allResults.length ? String(nextOffset) : "";
           } else {
-            state.results = incoming;
+            const response = await searchOpenMap(state.searchParams);
+            state.allResults = response.restaurants;
+            state.results = state.allResults.slice(0, 20);
+            state.nextPageToken = state.results.length < state.allResults.length ? String(state.results.length) : "";
+            state.locationLabel = response.locationLabel || state.searchParams.location;
           }
-          state.nextPageToken = response.nextPageToken || "";
-          state.locationLabel = response.locationLabel || location;
           state.restaurantCount = state.results.length;
           renderRestaurantResults();
         } catch (error) {
@@ -692,7 +825,7 @@
         if (method === "GET") return appsScriptRequest(path, {});
 
         const body = settings.body ? JSON.parse(settings.body) : {};
-        if (path === "/api/restaurants") return appsScriptRequest(path, body);
+        if (path === "/api/restaurants" || path === "/api/geocode") return appsScriptRequest(path, body);
         if (path === "/api/rooms") {
           body.code = body.code || makeRoomCode();
           await sendAppsScriptWrite(path, body);

@@ -5,7 +5,9 @@ const FOODIE_FEEDBACK_CATEGORIES = ["使用體驗", "店家資訊", "功能建�
 const FOODIE_SHEET_PROPERTY = "FOODIE_FEEDBACK_SHEET_ID";
 const FOODIE_USER_AGENT = "FoodieRestaurantFinder/2.0 (user-triggered OpenStreetMap search)";
 const FOODIE_OVERPASS_ENDPOINTS = [
-  "https://ovp.dresel.systems/api-as/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter"
+  "https://ovp.dresel.systems/api-as/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "https://overpass-api.de/api/interpreter"
 ];
 const FOODIE_CUISINES = {
   "韓式": ["korean", "korea", "한국", "한식", "韓式", "韓國", "韓食", "韓味", "bibimbap", "kimchi", "bulgogi", "tteokbokki", "gimbap", "kimbap"],
@@ -64,6 +66,11 @@ function initializeFoodie() {
 function foodieRead_(path, payload, params) {
   if (path === "/api/info") return { restaurantSource: "OpenStreetMap", feedbackSource: "Google Sheets" };
   if (path === "/api/restaurants") return foodieSearch_(payload);
+  if (path === "/api/geocode") {
+    const location = foodieClean_(payload.location, 160);
+    if (!location) throw new Error("請先輸入地點。");
+    return foodieGeocode_(location);
+  }
 
   const roomMatch = path.match(/^\/api\/rooms\/([A-Z0-9]{6,12})$/i);
   if (roomMatch) {
