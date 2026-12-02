@@ -904,7 +904,7 @@
         if (state.mode === "group" && state.roomCode && state.resultSetId) {
           const selected = state.voteSelection.includes(restaurant.id);
           const count = state.roomVotes.filter((vote) => (vote.restaurantIds || []).includes(restaurant.id)).length;
-          voting = '<div class="address-row"><span class="vote-count">' + count + ' 票</span><button class="vote-pick' + (selected ? ' selected' : '') + '" type="button" data-vote-restaurant="' + esc(restaurant.id) + '" aria-pressed="' + selected + '">' + (selected ? '✓ 已選' : '＋ 想吃') + '</button></div>';
+          voting = '<div class="address-row"><span class="vote-count">' + count + ' 票</span><button class="vote-pick' + (selected ? ' selected' : '') + '" type="button" data-vote-restaurant="' + esc(restaurant.id) + '" aria-pressed="' + selected + '">' + (selected ? '✓ 已放入轉盤' : '＋ 放入轉盤') + '</button></div>';
         } else if (state.mode === "solo") {
           const selected = state.soloRouletteSelection.includes(restaurant.id);
           soloRoulettePick = '<div class="address-row"><button class="roulette-pick' + (selected ? ' selected' : '') + '" type="button" data-solo-roulette-restaurant="' + esc(restaurant.id) + '" aria-pressed="' + selected + '">' + (selected ? '✓ 已放入轉盤' : '＋ 放入轉盤') + '</button></div>';
