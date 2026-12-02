@@ -275,6 +275,9 @@
     .roulette-winner p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
     .vote-pick { min-height: 31px; padding: 5px 10px; border: 1px solid #dfe8da; border-radius: 9px; color: var(--green); background: white; font-size: 11px; font-weight: 750; white-space: nowrap; }
     .vote-pick.selected { border-color: #a9c7a7; color: var(--green-dark); background: var(--green-soft); }
+    .roulette-pick { min-height: 31px; padding: 5px 10px; border: 1px solid #edd9a4; border-radius: 9px; color: #916e24; background: #fffdf6; font-size: 11px; font-weight: 750; white-space: nowrap; }
+    .roulette-pick.selected { border-color: #e5c765; color: #765817; background: #fff4cd; }
+    .roulette-status { margin: 0 0 2px; color: var(--muted); font-size: 12px; }
     .vote-count { color: #a15c28; font-size: 11px; font-weight: 750; }
     .vote-count[hidden] { display: none; }
     .vote-status { padding: 9px 11px; border-radius: 10px; background: #f4f7f1; }
@@ -528,6 +531,7 @@
               </div>
               <div class="roulette-controls">
                 <div id="soloRouletteControls" hidden>
+                  <p class="roulette-status" id="soloRouletteStatus">從店家清單選店</p>
                   <button class="roulette-action" id="spinSoloButton" type="button">開始轉盤</button>
                 </div>
                 <div id="groupNoRoom" hidden>
@@ -610,6 +614,7 @@
         roomVotes: [],
         roomDraw: null,
         voteSelection: [],
+        soloRouletteSelection: [],
         wheelRotation: 0,
         wheelSpinning: false,
         lastAnimatedDrawRound: 0,
@@ -895,12 +900,16 @@
         const distance = Number.isFinite(Number(restaurant.distance)) ? Number(restaurant.distance).toFixed(1) + " km" : "距離未提供";
         const area = isCoordinatePair(restaurant.area) ? "附近" : restaurant.area || "附近";
         let voting = "";
+        let soloRoulettePick = "";
         if (state.mode === "group" && state.roomCode && state.resultSetId) {
           const selected = state.voteSelection.includes(restaurant.id);
           const count = state.roomVotes.filter((vote) => (vote.restaurantIds || []).includes(restaurant.id)).length;
           voting = '<div class="address-row"><span class="vote-count">' + count + ' 票</span><button class="vote-pick' + (selected ? ' selected' : '') + '" type="button" data-vote-restaurant="' + esc(restaurant.id) + '" aria-pressed="' + selected + '">' + (selected ? '✓ 已選' : '＋ 想吃') + '</button></div>';
+        } else if (state.mode === "solo") {
+          const selected = state.soloRouletteSelection.includes(restaurant.id);
+          soloRoulettePick = '<div class="address-row"><button class="roulette-pick' + (selected ? ' selected' : '') + '" type="button" data-solo-roulette-restaurant="' + esc(restaurant.id) + '" aria-pressed="' + selected + '">' + (selected ? '✓ 已放入轉盤' : '＋ 放入轉盤') + '</button></div>';
         }
-        return '<article class="ranked-card"><div class="rank-line"><span class="rank-badge">' + (rank === 1 ? '✦ #1 最相關' : '#' + rank + ' 相關選項') + '</span><span class="match-score">' + esc(restaurant.cuisine || "附近店家") + '</span></div><div class="restaurant-main"><div class="restaurant-art">' + esc(restaurant.emoji || "🍽️") + '</div><div class="restaurant-info"><h3>' + esc(restaurant.name) + '</h3><p>' + esc(area) + ' · ' + esc(distance) + '</p></div></div><div class="address-row"><p class="why">' + esc(address) + '</p>' + copyAddress + '</div>' + voting + '</article>';
+        return '<article class="ranked-card"><div class="rank-line"><span class="rank-badge">' + (rank === 1 ? '✦ #1 最相關' : '#' + rank + ' 相關選項') + '</span><span class="match-score">' + esc(restaurant.cuisine || "附近店家") + '</span></div><div class="restaurant-main"><div class="restaurant-art">' + esc(restaurant.emoji || "🍽️") + '</div><div class="restaurant-info"><h3>' + esc(restaurant.name) + '</h3><p>' + esc(area) + ' · ' + esc(distance) + '</p></div></div><div class="address-row"><p class="why">' + esc(address) + '</p>' + copyAddress + '</div>' + voting + soloRoulettePick + '</article>';
       }
 
       function showResultMessage(title, message, emoji) {
@@ -940,8 +949,10 @@
           $("spinGroupButton").disabled = state.voteSaving || state.drawRequesting || state.wheelSpinning || !allVoted;
           $("spinGroupButton").textContent = state.drawRequesting ? "抽選中…" : (hasDraftChanges ? "先送出更新" : (allVoted ? (state.roomDraw ? "再轉一次" : "開始抽選") : "等大家選完"));
         } else {
+          const selectedCount = state.soloRouletteSelection.length;
+          $("soloRouletteStatus").textContent = selectedCount ? "已選 " + selectedCount + " 家" : "從店家清單選店";
           $("spinSoloButton").disabled = state.wheelSpinning;
-          $("spinSoloButton").textContent = state.wheelSpinning ? "轉動中…" : (state.localRouletteWinner ? "再轉一次" : "開始轉盤");
+          $("spinSoloButton").textContent = state.wheelSpinning ? "轉動中…" : (state.localRouletteWinner ? "再轉一次" : (selectedCount ? "轉動已選店家" : "開始轉盤"));
         }
 
         const winner = sharedGroup && state.roomDraw
@@ -1012,6 +1023,17 @@
         renderRestaurantResults();
       }
 
+      function toggleSoloRouletteSelection(restaurantId) {
+        if (state.mode !== "solo" || state.wheelSpinning) return;
+        if (state.soloRouletteSelection.includes(restaurantId)) {
+          state.soloRouletteSelection = state.soloRouletteSelection.filter((id) => id !== restaurantId);
+        } else {
+          state.soloRouletteSelection = state.soloRouletteSelection.concat([restaurantId]);
+        }
+        state.localRouletteWinner = null;
+        renderRestaurantResults();
+      }
+
       async function submitGroupVote() {
         if (!state.roomCode || !state.resultSetId || !state.voteSelection.length || state.voteSaving) return;
         state.voteSaving = true;
@@ -1055,7 +1077,10 @@
       }
 
       function spinSoloWinner() {
-        const available = state.results.slice(0, state.visibleResultCount);
+        const selected = new Set(state.soloRouletteSelection);
+        const available = selected.size
+          ? state.results.filter((restaurant) => selected.has(restaurant.id))
+          : state.results.slice(0, state.visibleResultCount);
         if (!available.length || state.wheelSpinning) return;
         const winner = available[Math.floor(Math.random() * available.length)];
         state.localRouletteWinner = winner;
@@ -1120,6 +1145,7 @@
           state.roomVotes = [];
           state.roomDraw = null;
           state.voteSelection = [];
+          state.soloRouletteSelection = [];
           state.localRouletteWinner = null;
           state.lastAnimatedDrawRound = 0;
           state.searchParams = {
@@ -1368,6 +1394,7 @@
             state.results = Array.isArray(data.restaurants) ? data.restaurants.map((restaurant) => normalizeRestaurantAddress(restaurant, data.location || "")) : [];
             state.visibleResultCount = 10;
             state.voteSelection = [];
+            state.soloRouletteSelection = [];
             state.localRouletteWinner = null;
             state.lastAnimatedDrawRound = 0;
             state.roomDraw = null;
@@ -1497,6 +1524,7 @@
         state.roomVotes = [];
         state.roomDraw = null;
         state.voteSelection = [];
+        state.soloRouletteSelection = [];
         state.localRouletteWinner = null;
         $("location").readOnly = false;
         $("radius").disabled = false;
@@ -1685,6 +1713,11 @@
       $("submitGroupVoteButton").addEventListener("click", submitGroupVote);
       $("spinGroupButton").addEventListener("click", drawGroupWinner);
       $("resultContent").addEventListener("click", async function (event) {
+        const soloRouletteButton = event.target.closest("[data-solo-roulette-restaurant]");
+        if (soloRouletteButton) {
+          toggleSoloRouletteSelection(soloRouletteButton.dataset.soloRouletteRestaurant);
+          return;
+        }
         const voteButton = event.target.closest("[data-vote-restaurant]");
         if (voteButton) {
           handleGroupVoteSelection(voteButton.dataset.voteRestaurant);
