@@ -65,15 +65,31 @@
     .mode-switch button { border: 0; border-radius: 11px; padding: 9px 13px; color: #727a72; background: transparent; font-size: 13px; font-weight: 700; white-space: nowrap; }
     .mode-switch button.active { background: white; color: var(--green); box-shadow: 0 2px 8px rgba(38,51,44,.08); }
     .field-label { display: block; margin: 21px 0 9px; font-weight: 750; font-size: 14px; }
+    .settings-stack { display: grid; gap: 14px; }
+    .setting-card { padding: 16px; border: 1px solid #eee9df; border-radius: 18px; background: linear-gradient(145deg, #fffdfa, #fff); }
+    .setting-card .field-label { margin: 0 0 11px; font-size: 14px; }
+    .setting-card .field-help { margin-top: 9px; }
+    .setting-card .option-row { gap: 9px; }
+    #soloPreferences { display: grid; gap: 14px; margin-top: 14px; }
+    #soloPreferences[hidden], #groupPreferences[hidden] { display: none !important; }
+    .choice-card { min-width: 0; padding: 16px; border: 1px solid #e9e8dd; border-radius: 18px; background: #fff; box-shadow: 0 5px 14px rgba(52,62,47,.035); }
+    .choice-card:nth-child(1) { border-color: #e8dff0; background: linear-gradient(145deg, #fcf8ff, #fff); }
+    .choice-card:nth-child(2) { border-color: #f2e4c6; background: linear-gradient(145deg, #fffaf0, #fff); }
+    .choice-card:nth-child(3) { border-color: #dce9dd; background: linear-gradient(145deg, #f7fbf6, #fff); }
+    .choice-card .field-label { margin: 0 0 12px; font-size: 14px; }
+    .choice-card .option-row { gap: 9px; }
+    .choice-card .custom-entry { margin-top: 12px; gap: 8px; }
+    .choice-card .option-row + .custom-entry { margin-top: 12px; }
+    .choice-card .custom-entry + .option-row { margin-top: 10px; }
     .location-row { display: flex; gap: 9px; }
     .location-input { min-width: 0; flex: 1; height: 47px; border: 1px solid var(--line); border-radius: 13px; padding: 0 14px; outline: none; color: var(--ink); background: #fffdfa; }
     .location-input:focus, .person-name:focus { border-color: #9ab59c; box-shadow: 0 0 0 3px rgba(65,106,80,.1); }
     .icon-button { flex: 0 0 47px; border: 1px solid var(--line); border-radius: 13px; background: white; color: var(--green); font-size: 19px; }
     .field-help { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
     .option-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip { min-height: 37px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; color: #667067; background: white; font-size: 13px; font-weight: 650; transition: .16s ease; }
-    .chip:hover { border-color: #b8c9b8; transform: translateY(-1px); }
-    .chip.selected { color: var(--green-dark); border-color: #b8d0b7; background: var(--green-soft); }
+    .chip { min-height: 40px; padding: 9px 15px; border: 1px solid var(--line); border-radius: 14px; color: #667067; background: white; font-size: 13px; font-weight: 700; transition: .16s ease; box-shadow: 0 2px 4px rgba(52,62,47,.035); }
+    .chip:hover { border-color: #b8c9b8; transform: translateY(-2px); box-shadow: 0 5px 10px rgba(52,62,47,.08); }
+    .chip.selected { color: var(--green-dark); border-color: #b8d0b7; background: var(--green-soft); box-shadow: inset 0 0 0 1px rgba(65,106,80,.08); }
     .budget-row .chip.selected { border-color: #f3c9a8; color: #a94f27; background: var(--orange-soft); }
     .custom-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 9px; }
     .custom-input { min-width: 150px; min-height: 37px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 11px; outline: none; color: var(--ink); background: #fffdfa; font-size: 13px; }
@@ -102,21 +118,23 @@
     .member-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 13px; background: white; font-size: 12px; }
     .member-summary strong { color: var(--green-dark); }
     .member-summary span { color: var(--muted); }
-    .group-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 21px 0 11px; }
+    .group-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 2px 0 0; padding: 15px 16px; border: 1px solid #eadff0; border-radius: 17px; background: linear-gradient(145deg, #fcf7ff, #fff); }
     .group-intro .field-label { margin: 0; }
     .group-hint { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    #groupPreferences { display: grid; gap: 14px; margin-top: 14px; }
     .text-button { padding: 4px 0; border: 0; color: var(--green); background: transparent; font-weight: 750; font-size: 13px; white-space: nowrap; }
-    .people-list { display: grid; gap: 10px; }
-    .person-card { padding: 13px; border: 1px solid var(--line); border-radius: 17px; background: #fffdfa; }
-    .person-top { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+    .people-list { display: grid; gap: 14px; }
+    .person-card { display: grid; gap: 11px; padding: 16px; border: 1px solid #eadff0; border-radius: 20px; background: linear-gradient(145deg, #fff, #fdfaff); box-shadow: 0 7px 18px rgba(68,47,84,.055); }
+    .person-top { display: flex; align-items: center; gap: 9px; margin-bottom: 0; }
     .person-dot { flex: 0 0 27px; width: 27px; height: 27px; border-radius: 9px; display: grid; place-items: center; background: var(--green-soft); color: var(--green); font-size: 12px; font-weight: 800; }
     .person-name { width: 110px; min-width: 0; height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; outline: none; color: var(--ink); background: transparent; font-weight: 750; }
     .remove-person { margin-left: auto; border: 0; background: transparent; color: #a4aaa3; font-size: 18px; line-height: 1; }
-    .person-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .mini-label { color: var(--muted); font-size: 12px; margin-right: 2px; }
-    .mini-chip { padding: 5px 9px; border: 1px solid var(--line); border-radius: 99px; background: white; color: #737b73; font-size: 11px; }
+    .person-option-group { display: grid; gap: 8px; padding: 11px; border: 1px solid #f0edf2; border-radius: 14px; background: rgba(255,255,255,.82); }
+    .person-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .mini-label { flex: 0 0 100%; color: var(--muted); font-size: 12px; font-weight: 750; }
+    .mini-chip { min-height: 33px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 11px; background: white; color: #737b73; font-size: 11px; }
     .mini-chip.selected { color: var(--green-dark); border-color: #b8d0b7; background: var(--green-soft); }
-    .person-controls + .person-controls { margin-top: 8px; }
+    .person-controls + .person-controls { margin-top: 0; }
     .constraints { padding-top: 2px; }
     .go-button { width: 100%; min-height: 55px; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 25px; border: 0; border-radius: 15px; color: white; background: var(--green); box-shadow: 0 8px 16px rgba(65,106,80,.18); font-weight: 800; font-size: 16px; transition: .18s ease; }
     .go-button:hover { background: var(--green-dark); transform: translateY(-2px); box-shadow: 0 12px 20px rgba(65,106,80,.22); }
@@ -233,17 +251,18 @@
     .feedback-disclosure { margin: 0 auto 26px; max-width: 720px; border: 1px solid rgba(38,51,44,.06); border-radius: 16px; background: rgba(255,255,255,.68); }
     .feedback-disclosure > summary { padding: 13px 16px; color: var(--green); cursor: pointer; font-size: 13px; font-weight: 750; }
     .feedback-disclosure .feedback-panel { margin: 0; border: 0; border-top: 1px solid var(--line); box-shadow: none; }
-    .roulette-section { display: grid; gap: 14px; margin-top: 17px; padding: 18px; border: 1px solid #d8e4d3; border-radius: 19px; background: white; }
+    .roulette-section { display: grid; justify-items: center; gap: 12px; margin: 0 0 21px; padding: 17px 18px 18px; border: 1px solid #d8e4d3; border-radius: 21px; background: radial-gradient(circle at 50% 18%, #fffdf1, #fff 68%); box-shadow: 0 8px 22px rgba(52,62,47,.055); }
     .roulette-section[hidden] { display: none !important; }
-    .roulette-heading h3 { margin: 0; font-size: 17px; }
-    .roulette-heading p, .roulette-controls p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
-    .roulette-layout { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; gap: 20px; }
-    .roulette-stage { position: relative; width: 148px; height: 148px; margin: auto; }
+    .roulette-heading { text-align: center; }
+    .roulette-heading h3 { margin: 0; color: var(--green-dark); font-size: 15px; }
+    .roulette-controls p { margin: 0; color: var(--muted); font-size: 12px; }
+    .roulette-layout { width: 100%; display: grid; justify-items: center; gap: 11px; }
+    .roulette-stage { position: relative; width: 176px; height: 176px; margin: 0 auto; }
     .roulette-pointer { position: absolute; z-index: 1; top: -4px; left: 50%; color: #c66d42; font-size: 23px; line-height: 1; transform: translateX(-50%); text-shadow: 0 2px white; }
-    .roulette-wheel { width: 148px; height: 148px; display: grid; place-items: center; border: 6px solid white; border-radius: 50%; background: conic-gradient(#f4d56f 0deg 60deg, #ed9c68 60deg 120deg, #b9d5ad 120deg 180deg, #f5bd77 180deg 240deg, #d7c5df 240deg 300deg, #9fc8c1 300deg 360deg); box-shadow: 0 5px 18px rgba(52,62,47,.15), inset 0 0 0 1px rgba(38,51,44,.12); transition: transform 3.4s cubic-bezier(.12,.72,.16,1); }
+    .roulette-wheel { width: 176px; height: 176px; display: grid; place-items: center; border: 7px solid white; border-radius: 50%; background: conic-gradient(#f4d56f 0deg 60deg, #ed9c68 60deg 120deg, #b9d5ad 120deg 180deg, #f5bd77 180deg 240deg, #d7c5df 240deg 300deg, #9fc8c1 300deg 360deg); box-shadow: 0 8px 22px rgba(52,62,47,.16), inset 0 0 0 1px rgba(38,51,44,.12); transition: transform 3.4s cubic-bezier(.12,.72,.16,1); }
     .roulette-wheel::before { position: absolute; width: 45px; height: 45px; border: 4px solid white; border-radius: 50%; background: var(--green); box-shadow: 0 2px 7px rgba(38,51,44,.18); content: ""; }
     .roulette-wheel-label { position: relative; z-index: 1; color: white; font-size: 10px; font-weight: 850; letter-spacing: .06em; text-shadow: 0 1px 2px rgba(0,0,0,.2); }
-    .roulette-controls { display: grid; align-content: center; gap: 9px; }
+    .roulette-controls { width: min(100%, 390px); display: grid; align-content: center; gap: 9px; text-align: center; }
     .roulette-action { min-height: 42px; padding: 9px 15px; border: 0; border-radius: 11px; color: white; background: var(--green); font-size: 13px; font-weight: 800; }
     .roulette-action:hover { background: var(--green-dark); }
     .roulette-action:disabled { cursor: wait; opacity: .55; }
@@ -282,6 +301,11 @@
       .mode-switch button { flex: 1; }
       .section-head > div:first-child { display: none; }
       .field-label { margin-top: 16px; }
+      .settings-stack, #soloPreferences { gap: 11px; }
+      .setting-card, .choice-card { padding: 14px; border-radius: 16px; }
+      .chip { min-height: 42px; padding-inline: 13px; }
+      .person-card { padding: 13px; gap: 10px; }
+      .person-option-group { padding: 10px; }
       .field-help { font-size: 11px; }
       .result-panel { min-height: 355px; }
       .feedback-panel { grid-template-columns: 1fr; gap: 14px; padding: 19px; border-radius: 21px; }
@@ -298,10 +322,10 @@
       .screen-intro { margin-bottom: 12px; }
       .results-screen .result-panel { min-height: 355px; }
       .feedback-disclosure .feedback-panel { padding: 17px; }
-      .roulette-section { padding: 15px; }
+      .roulette-section { padding: 15px 13px; }
       .roulette-layout { grid-template-columns: 1fr; gap: 12px; }
-      .roulette-stage { width: 132px; height: 132px; }
-      .roulette-wheel { width: 132px; height: 132px; }
+      .roulette-stage { width: 160px; height: 160px; }
+      .roulette-wheel { width: 160px; height: 160px; }
       .roulette-controls { text-align: center; }
       .roulette-actions { flex-direction: column; }
       footer { flex-direction: column; gap: 4px; }
@@ -423,31 +447,40 @@
             </div>
           </div>
 
-          <label class="field-label" for="location">想在哪裡吃？</label>
-          <div class="location-row">
-            <input class="location-input" id="location" type="text" value="台北市大安區" placeholder="輸入地點，例如：台北車站">
-            <button class="icon-button" id="locateButton" type="button" aria-label="使用目前位置" title="使用目前位置">⌖</button>
+          <div class="settings-stack">
+            <div class="setting-card">
+              <label class="field-label" for="location">想在哪裡吃？</label>
+              <div class="location-row">
+                <input class="location-input" id="location" type="text" value="台北市大安區" placeholder="輸入地點，例如：台北車站">
+                <button class="icon-button" id="locateButton" type="button" aria-label="使用目前位置" title="使用目前位置">⌖</button>
+              </div>
+              <p class="field-help" id="locationHelp">可輸入地點或使用定位</p>
+              <div class="field-help" style="display:flex;align-items:center;gap:8px;margin-top:9px"><span>範圍</span><select id="radius" aria-label="搜尋範圍" style="border:1px solid #eee9df;border-radius:9px;padding:5px 8px;color:#536155;background:white"><option value="3">3 km</option><option value="5" selected>5 km</option><option value="10">10 km</option></select></div>
+            </div>
+            <div class="setting-card">
+              <label class="field-label">用餐時段</label>
+              <div class="option-row" id="mealPeriods" role="group" aria-label="選擇用餐時段"></div>
+            </div>
           </div>
-          <p class="field-help" id="locationHelp">可輸入地點或使用定位</p>
-          <div class="field-help" style="display:flex;align-items:center;gap:8px;margin-top:9px"><span>範圍</span><select id="radius" aria-label="搜尋範圍" style="border:1px solid #eee9df;border-radius:9px;padding:5px 8px;color:#536155;background:white"><option value="3">3 km</option><option value="5" selected>5 km</option><option value="10">10 km</option></select></div>
-
-          <label class="field-label">用餐時段</label>
-          <div class="option-row" id="mealPeriods" role="group" aria-label="選擇用餐時段"></div>
 
           <div id="soloPreferences">
-            <label class="field-label">今天想吃什麼？</label>
-            <div class="option-row" id="soloCuisines"></div>
-            <div class="custom-entry"><input class="custom-input" id="soloCuisineInput" placeholder="自訂口味，例如：泰式料理" aria-label="自訂口味"><button class="custom-add" id="addSoloCuisine" type="button">加入口味</button></div>
-            <div class="option-row" id="soloCustomCuisines"></div>
-
-            <label class="field-label">每人預算</label>
-            <div class="option-row budget-row" id="soloBudgets"></div>
-            <div class="custom-entry"><input class="custom-input money" id="soloBudgetInput" type="number" min="1" max="1000000" inputmode="numeric" placeholder="自訂金額" aria-label="自訂預算（元）"><button class="custom-add" id="setSoloBudget" type="button">使用自訂預算</button></div>
-
-            <label class="field-label">有需要避開的嗎？</label>
-            <div class="option-row constraints" id="soloAvoids"></div>
-            <div class="custom-entry"><input class="custom-input" id="soloAvoidInput" placeholder="自訂忌口，例如：香菜" aria-label="自訂忌口"><button class="custom-add" id="addSoloAvoid" type="button">加入忌口</button></div>
-            <div class="option-row" id="soloCustomAvoids"></div>
+            <div class="choice-card">
+              <label class="field-label">今天想吃什麼？</label>
+              <div class="option-row" id="soloCuisines"></div>
+              <div class="custom-entry"><input class="custom-input" id="soloCuisineInput" placeholder="自訂口味，例如：泰式料理" aria-label="自訂口味"><button class="custom-add" id="addSoloCuisine" type="button">加入口味</button></div>
+              <div class="option-row" id="soloCustomCuisines"></div>
+            </div>
+            <div class="choice-card">
+              <label class="field-label">每人預算</label>
+              <div class="option-row budget-row" id="soloBudgets"></div>
+              <div class="custom-entry"><input class="custom-input money" id="soloBudgetInput" type="number" min="1" max="1000000" inputmode="numeric" placeholder="自訂金額" aria-label="自訂預算（元）"><button class="custom-add" id="setSoloBudget" type="button">使用自訂預算</button></div>
+            </div>
+            <div class="choice-card">
+              <label class="field-label">有需要避開的嗎？</label>
+              <div class="option-row constraints" id="soloAvoids"></div>
+              <div class="custom-entry"><input class="custom-input" id="soloAvoidInput" placeholder="自訂忌口，例如：香菜" aria-label="自訂忌口"><button class="custom-add" id="addSoloAvoid" type="button">加入忌口</button></div>
+              <div class="option-row" id="soloCustomAvoids"></div>
+            </div>
           </div>
 
           <div id="groupPreferences" hidden>
@@ -471,6 +504,39 @@
           <span class="screen-step" id="resultsStepLabel">第 3 步／3・搜尋結果</span>
         </div>
         <div class="panel result-panel" id="resultPanel" aria-live="polite">
+          <section class="roulette-section" id="rouletteSection" hidden aria-labelledby="rouletteTitle">
+            <div class="roulette-heading">
+              <h3 id="rouletteTitle">幸運轉盤</h3>
+            </div>
+            <div class="roulette-layout">
+              <div class="roulette-stage" aria-hidden="true">
+                <span class="roulette-pointer">▼</span>
+                <div class="roulette-wheel" id="rouletteWheel"><span class="roulette-wheel-label" id="rouletteWheelLabel">FOODIE</span></div>
+              </div>
+              <div class="roulette-controls">
+                <div id="soloRouletteControls" hidden>
+                    <button class="roulette-action" id="spinSoloButton" type="button">開始轉盤</button>
+                </div>
+                <div id="groupNoRoom" hidden>
+                  <p>共享聚餐才能一起投票</p>
+                  <button class="roulette-action secondary" id="goGroupSettings" type="button">去揪團</button>
+                </div>
+                <div id="groupRouletteControls" hidden>
+                  <p class="vote-status" id="groupVoteStatus" role="status" aria-live="polite"></p>
+                  <p>最多選 3 家</p>
+                  <div class="roulette-actions">
+                    <button class="roulette-action secondary" id="submitGroupVoteButton" type="button">送出我的選擇</button>
+                    <button class="roulette-action" id="spinGroupButton" type="button" disabled>等大家選完</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="roulette-winner" id="rouletteWinner" hidden aria-live="polite">
+              <span>轉盤選出</span>
+              <strong id="rouletteWinnerName">轉動中…</strong>
+              <p id="rouletteWinnerAddress"></p>
+            </div>
+          </section>
           <div class="result-heading">
             <div><h2 id="resultTitle">好吃的，正在等你</h2><p id="resultSubtitle">選好條件，Foodie 幫你挑。</p></div>
             <span class="sparkle" aria-hidden="true">✦</span>
@@ -482,41 +548,6 @@
               <p>設定地點、口味和預算，我們一起找到今天的好選擇。</p>
             </div>
           </div>
-          <section class="roulette-section" id="rouletteSection" hidden aria-labelledby="rouletteTitle">
-            <div class="roulette-heading">
-              <h3 id="rouletteTitle">還在猶豫？讓轉盤幫你選</h3>
-              <p id="rouletteDescription">轉盤會從目前的餐廳選項中抽出一家。</p>
-            </div>
-            <div class="roulette-layout">
-              <div class="roulette-stage" aria-hidden="true">
-                <span class="roulette-pointer">▼</span>
-                <div class="roulette-wheel" id="rouletteWheel"><span class="roulette-wheel-label" id="rouletteWheelLabel">FOODIE</span></div>
-              </div>
-              <div class="roulette-controls">
-                <div id="soloRouletteControls" hidden>
-                  <p>在目前顯示的店家中隨機抽選，也可以再轉一次。</p>
-                  <button class="roulette-action" id="spinSoloButton" type="button">轉盤選一家</button>
-                </div>
-                <div id="groupNoRoom" hidden>
-                  <p>要讓每位團員用自己的裝置投票，請先建立共享聚餐並邀請大家加入。</p>
-                  <button class="roulette-action secondary" id="goGroupSettings" type="button">返回揪團設定</button>
-                </div>
-                <div id="groupRouletteControls" hidden>
-                  <p class="vote-status" id="groupVoteStatus" role="status" aria-live="polite"></p>
-                  <p>在想吃的店家旁點選，最多 3 家，再送出你的選擇。</p>
-                  <div class="roulette-actions">
-                    <button class="roulette-action secondary" id="submitGroupVoteButton" type="button">送出我的選擇</button>
-                    <button class="roulette-action" id="spinGroupButton" type="button" disabled>等大家投完再抽</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="roulette-winner" id="rouletteWinner" hidden aria-live="polite">
-              <span>轉盤選出</span>
-              <strong id="rouletteWinnerName">轉動中…</strong>
-              <p id="rouletteWinnerAddress"></p>
-            </div>
-          </section>
           <p class="google-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>
           <p class="data-note">使用免費開放地圖資料；依口味標籤與距離排序。資料完整度因地區而異，價格、營業時段與忌口請再向店家確認。</p>
         </div>
@@ -683,20 +714,20 @@
             return '<button type="button" class="mini-chip' + (active ? " selected" : "") + '" data-type="personCuisine" data-person="' + index + '" data-value="' + value + '">' + value + '</button>';
           }).join("");
           const avoidButtons = avoids.map((value) => '<button type="button" class="mini-chip' + (person.avoid.includes(value) ? " selected" : "") + '" data-type="personAvoid" data-person="' + index + '" data-value="' + value + '">' + value + '</button>').join("");
-          return '<div class="person-card"><div class="person-top"><span class="person-dot">' + (index + 1) + '</span>' + selfLabel + '<input class="person-name" aria-label="用餐者名稱" placeholder="' + namePlaceholder + '" value="' + esc(person.name) + '" data-person-name="' + index + '" maxlength="12">' + (!state.joinMode && state.people.length > 1 ? '<button class="remove-person" type="button" data-remove="' + index + '" aria-label="移除用餐者">×</button>' : "") + '</div><div class="person-controls"><span class="mini-label">預算</span>' + budgets.map((value) => '<button type="button" class="mini-chip' + (!person.budgetCustom && person.budget === value ? " selected" : "") + '" data-type="personBudget" data-person="' + index + '" data-value="' + value + '">$' + value + '</button>').join("") + '</div><div class="custom-entry"><input class="custom-input money" type="number" min="1" max="1000000" inputmode="numeric" placeholder="自訂金額" aria-label="' + esc(person.name || "用餐者") + '的自訂預算" value="' + (person.budgetDraft || (person.budgetCustom ? person.budget : "")) + '" data-person-budget-input="' + index + '"><button class="custom-add' + (person.budgetCustom ? ' selected' : '') + '" type="button" data-set-person-budget="' + index + '">使用自訂預算</button></div><div class="person-controls"><span class="mini-label">口味</span>' + categoryButtons + '</div><div class="custom-entry"><input class="custom-input" placeholder="其他口味，例如：泰式料理" aria-label="' + esc(person.name || "用餐者") + '的自訂口味" data-person-cuisine-input="' + index + '"><button class="custom-add" type="button" data-add-person-cuisine="' + index + '">加入口味</button></div><div class="option-row">' + person.customCuisines.map((value) => '<span class="custom-tag">' + esc(value) + '<button type="button" data-remove-custom="personCuisine" data-person="' + index + '" data-value="' + esc(value) + '" aria-label="移除 ' + esc(value) + '">×</button></span>').join("") + '</div><div class="person-controls"><span class="mini-label">忌口</span>' + avoidButtons + '</div><div class="custom-entry"><input class="custom-input" placeholder="自訂忌口，例如：香菜" aria-label="' + esc(person.name || "用餐者") + '的自訂忌口" data-person-avoid-input="' + index + '"><button class="custom-add" type="button" data-add-person-avoid="' + index + '">加入忌口</button></div><div class="option-row">' + person.customAvoid.map((value) => '<span class="custom-tag">' + esc(value) + '<button type="button" data-remove-custom="personAvoid" data-person="' + index + '" data-value="' + esc(value) + '" aria-label="移除 ' + esc(value) + '">×</button></span>').join("") + '</div></div>';
+          return '<div class="person-card"><div class="person-top"><span class="person-dot">' + (index + 1) + '</span>' + selfLabel + '<input class="person-name" aria-label="用餐者名稱" placeholder="' + namePlaceholder + '" value="' + esc(person.name) + '" data-person-name="' + index + '" maxlength="12">' + (!state.joinMode && state.people.length > 1 ? '<button class="remove-person" type="button" data-remove="' + index + '" aria-label="移除用餐者">×</button>' : "") + '</div><div class="person-option-group"><div class="person-controls"><span class="mini-label">預算</span>' + budgets.map((value) => '<button type="button" class="mini-chip' + (!person.budgetCustom && person.budget === value ? " selected" : "") + '" data-type="personBudget" data-person="' + index + '" data-value="' + value + '">$' + value + '</button>').join("") + '</div><div class="custom-entry"><input class="custom-input money" type="number" min="1" max="1000000" inputmode="numeric" placeholder="自訂金額" aria-label="' + esc(person.name || "用餐者") + '的自訂預算" value="' + (person.budgetDraft || (person.budgetCustom ? person.budget : "")) + '" data-person-budget-input="' + index + '"><button class="custom-add' + (person.budgetCustom ? ' selected' : '') + '" type="button" data-set-person-budget="' + index + '">使用自訂預算</button></div></div><div class="person-option-group"><div class="person-controls"><span class="mini-label">口味</span>' + categoryButtons + '</div><div class="custom-entry"><input class="custom-input" placeholder="其他口味，例如：泰式料理" aria-label="' + esc(person.name || "用餐者") + '的自訂口味" data-person-cuisine-input="' + index + '"><button class="custom-add" type="button" data-add-person-cuisine="' + index + '">加入口味</button></div><div class="option-row">' + person.customCuisines.map((value) => '<span class="custom-tag">' + esc(value) + '<button type="button" data-remove-custom="personCuisine" data-person="' + index + '" data-value="' + esc(value) + '" aria-label="移除 ' + esc(value) + '">×</button></span>').join("") + '</div></div><div class="person-option-group"><div class="person-controls"><span class="mini-label">忌口</span>' + avoidButtons + '</div><div class="custom-entry"><input class="custom-input" placeholder="自訂忌口，例如：香菜" aria-label="' + esc(person.name || "用餐者") + '的自訂忌口" data-person-avoid-input="' + index + '"><button class="custom-add" type="button" data-add-person-avoid="' + index + '">加入忌口</button></div><div class="option-row">' + person.customAvoid.map((value) => '<span class="custom-tag">' + esc(value) + '<button type="button" data-remove-custom="personAvoid" data-person="' + index + '" data-value="' + esc(value) + '" aria-label="移除 ' + esc(value) + '">×</button></span>').join("") + '</div></div></div>';
         }).join("");
         const others = state.roomCode ? state.roomMembers.filter((member) => member.memberId !== state.memberId) : [];
         $("remoteMembers").innerHTML = others.map((member) => '<div class="member-summary"><strong>' + esc(member.name || "用餐者") + '</strong><span>預算 $' + Number(member.budget || 0).toLocaleString("zh-TW") + '</span><span>' + esc([].concat(member.cuisines || [], member.customCuisines || []).join("、") || "口味不限") + '</span><span>' + esc([].concat(member.avoid || [], member.customAvoid || []).length ? "已填忌口" : "無忌口") + '</span></div>').join("");
         $("addPerson").hidden = state.joinMode || Boolean(state.roomCode);
         $("leaveRoom").hidden = !state.roomCode;
         if (state.roomCode) {
-          $("groupHint").textContent = "目前 " + state.roomMembers.length + " 位團員已加入。";
+          $("groupHint").textContent = "已加入 " + state.roomMembers.length + " 位";
         } else if (state.joinMode) {
           $("groupTitle").textContent = "加入這場聚餐";
-          $("groupHint").textContent = "加入房間後，填寫你的偏好；大家會出現在同一份聚餐中。";
+          $("groupHint").textContent = "已加入，選你的偏好。";
         } else {
           $("groupTitle").textContent = "大家各自選喜歡的條件";
-          $("groupHint").textContent = "大家各自選喜好，Foodie 會找共同選項。";
+          $("groupHint").textContent = "各選喜好，找共同選項。";
         }
       }
 
@@ -902,14 +933,14 @@
           const submittedIds = myVote ? myVote.restaurantIds.slice().sort().join("|") : "";
           const hasDraftChanges = draftIds !== submittedIds;
           const allVoted = summary.activeCount > 0 && summary.votes.length >= summary.activeCount && !hasDraftChanges;
-          $("groupVoteStatus").textContent = "已收到 " + summary.votes.length + " / " + summary.activeCount + " 位夥伴的選擇；你已選 " + state.voteSelection.length + " 家" + (meVoted ? (hasDraftChanges ? "（修改尚未送出）" : "（已送出，可修改）") : "");
+          $("groupVoteStatus").textContent = "已投 " + summary.votes.length + " / " + summary.activeCount + " · 你選 " + state.voteSelection.length + " 家" + (meVoted ? (hasDraftChanges ? " · 尚未送出" : " · 已送出") : "");
           $("submitGroupVoteButton").disabled = state.voteSaving || state.wheelSpinning || !state.voteSelection.length;
-          $("submitGroupVoteButton").textContent = state.voteSaving ? "送出中…" : (meVoted ? "更新我的選擇" : "送出我的選擇");
+          $("submitGroupVoteButton").textContent = state.voteSaving ? "送出中…" : (meVoted ? "更新選擇" : "送出選擇");
           $("spinGroupButton").disabled = state.voteSaving || state.drawRequesting || state.wheelSpinning || !allVoted;
-          $("spinGroupButton").textContent = state.drawRequesting ? "正在抽選…" : (hasDraftChanges ? "先送出你的更新" : (allVoted ? (state.roomDraw ? "重新轉盤" : "轉盤抽出大家的選擇") : "等大家投完再抽"));
+          $("spinGroupButton").textContent = state.drawRequesting ? "抽選中…" : (hasDraftChanges ? "先送出更新" : (allVoted ? (state.roomDraw ? "再轉一次" : "開始抽選") : "等大家選完"));
         } else {
           $("spinSoloButton").disabled = state.wheelSpinning;
-          $("spinSoloButton").textContent = state.wheelSpinning ? "轉盤轉動中…" : (state.localRouletteWinner ? "再轉一次" : "轉盤選一家");
+          $("spinSoloButton").textContent = state.wheelSpinning ? "轉動中…" : (state.localRouletteWinner ? "再轉一次" : "開始轉盤");
         }
 
         const winner = sharedGroup && state.roomDraw
