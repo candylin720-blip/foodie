@@ -214,6 +214,19 @@
     .screen-intro p { margin: 0; color: var(--muted); font-size: 13px; }
     .settings-screen .app-grid { display: block; max-width: 820px; margin: 0 auto; padding-bottom: 35px; }
     .settings-screen .form-panel { padding: 27px; }
+    .group-entry-screen .form-panel { max-width: 720px; margin: 0 auto 36px; padding: 27px; }
+    .group-entry-actions { display: grid; gap: 12px; }
+    .group-entry-actions h2 { margin: 0; font-size: 17px; }
+    .group-entry-actions p { margin: -7px 0 0; color: var(--muted); font-size: 12px; }
+    .group-entry-divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; color: var(--muted); font-size: 12px; }
+    .group-entry-divider::before, .group-entry-divider::after { height: 1px; flex: 1; background: var(--line); content: ""; }
+    .group-entry-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; }
+    .group-entry-code .custom-input { min-height: 48px; font-size: 15px; letter-spacing: .1em; }
+    .group-room-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; padding: 12px; border: 1px solid #dce8d9; border-radius: 13px; background: #f8fbf6; }
+    .group-room-summary[hidden] { display: none !important; }
+    .group-room-summary strong { margin-right: auto; color: var(--green-dark); font-size: 13px; }
+    .group-room-summary .leave-room { width: auto; min-height: 34px; padding: 5px 10px; }
+    .person-self-label { color: var(--green-dark); font-size: 17px; font-weight: 850; }
     .results-screen .result-panel { max-width: 920px; margin: 0 auto 36px; }
     .feedback-disclosure { margin: 0 auto 26px; max-width: 720px; border: 1px solid rgba(38,51,44,.06); border-radius: 16px; background: rgba(255,255,255,.68); }
     .feedback-disclosure > summary { padding: 13px 16px; color: var(--green); cursor: pointer; font-size: 13px; font-weight: 750; }
@@ -278,6 +291,8 @@
       .home-steps { gap: 5px 11px; }
       .screen-toolbar { margin-top: 17px; }
       .settings-screen .form-panel { padding: 19px; }
+      .group-entry-screen .form-panel { padding: 20px; }
+      .group-entry-code { grid-template-columns: 1fr; }
       .screen-intro { margin-bottom: 12px; }
       .results-screen .result-panel { min-height: 355px; }
       .feedback-disclosure .feedback-panel { padding: 17px; }
@@ -353,10 +368,36 @@
         </details>
       </section>
 
+      <section class="page group-entry-screen" id="groupEntryScreen" aria-labelledby="groupEntryTitle" hidden>
+        <div class="screen-toolbar">
+          <button class="screen-back" id="backGroupModeButton" type="button">← 返回用餐模式</button>
+          <span class="screen-step">第 2 步／4・加入聚餐</span>
+        </div>
+        <div class="screen-intro">
+          <div class="eyebrow">STEP 02 · JOIN YOUR TABLE</div>
+          <h1 id="groupEntryTitle">先加入同一場聚餐</h1>
+          <p>建立聚餐邀請朋友，或輸入朋友提供的代碼加入。</p>
+        </div>
+        <section class="panel form-panel" aria-label="建立或加入共享聚餐">
+          <div class="group-entry-actions">
+            <h2>建立共享聚餐</h2>
+            <p>建立後會產生聚餐連結與代碼，朋友加入後就能各自設定喜好。</p>
+            <button class="share-button" id="createInvite" type="button">↗ 建立共享聚餐</button>
+          </div>
+          <div class="group-entry-divider">或加入朋友的聚餐</div>
+          <label class="field-label" for="roomCodeInput">聚餐代碼</label>
+          <div class="group-entry-code">
+            <input class="custom-input" id="roomCodeInput" placeholder="輸入朋友的聚餐代碼" aria-label="聚餐代碼" autocomplete="one-time-code" autocapitalize="characters">
+            <button class="share-button secondary" id="joinRoom" type="button">加入聚餐</button>
+          </div>
+          <p class="room-status" id="roomStatus" role="status" aria-live="polite">正在連線 Foodie 雲端服務…</p>
+        </section>
+      </section>
+
       <section class="page settings-screen" id="settingsScreen" aria-labelledby="settingsTitle" hidden>
         <div class="screen-toolbar">
           <button class="screen-back" id="backHomeButton" type="button">← 返回首頁</button>
-          <span class="screen-step">第 2 步／3・用餐設定</span>
+          <span class="screen-step" id="settingsStepLabel">第 2 步／3・用餐設定</span>
         </div>
         <div class="screen-intro">
           <div class="eyebrow">STEP 02 · YOUR PICKS</div>
@@ -405,16 +446,11 @@
               <div><div class="field-label" id="groupTitle">大家各自選喜歡的條件</div><div class="group-hint" id="groupHint">不限類型代表都可以接受，Foodie 會找共同選項。</div></div>
               <button class="text-button" id="addPerson" type="button">＋ 加一位</button>
             </div>
-            <div class="share-panel" id="sharePanel">
-              <p>建立房間，邀請朋友用連結或代碼加入。</p>
-              <div class="share-actions"><button class="share-button" id="createInvite" type="button">↗ 建立共享聚餐</button></div>
-              <div class="room-details" id="roomDetails" hidden>
-                <div class="room-code-line"><span>聚餐代碼</span><strong class="room-code" id="roomCodeDisplay"></strong><button class="share-button secondary" id="copyRoomCode" type="button">複製代碼</button></div>
-                <div class="import-row"><input class="custom-input room-link" id="roomUrlInput" readonly aria-label="共享聚餐連結"><button class="share-button secondary" id="copyRoomLink" type="button">複製連結</button></div>
-              </div>
-              <div class="import-row"><input class="custom-input" id="roomCodeInput" placeholder="加入朋友的聚餐：輸入代碼" aria-label="聚餐代碼"><button class="share-button secondary" id="joinRoom" type="button">加入</button></div>
-              <button class="leave-room" id="leaveRoom" type="button" hidden>← 返回用餐模式</button>
-              <p class="room-status" id="roomStatus">正在連線 Foodie 雲端服務…</p>
+            <div class="group-room-summary" id="groupRoomSummary" hidden>
+              <strong>聚餐代碼：<span class="room-code" id="groupRoomCodeDisplay"></span></strong>
+              <button class="share-button secondary" id="copyRoomCode" type="button">複製代碼</button>
+              <button class="share-button secondary" id="copyRoomLink" type="button">分享連結</button>
+              <button class="leave-room" id="leaveRoom" type="button" hidden>退出聚餐</button>
             </div>
             <div class="people-list" id="peopleList"></div>
             <div class="member-summary-list" id="remoteMembers"></div>
@@ -428,7 +464,7 @@
       <section class="page results-screen" id="resultsScreen" aria-labelledby="resultTitle" hidden>
         <div class="screen-toolbar">
           <button class="screen-back" id="backSettingsButton" type="button">← 修改條件</button>
-          <span class="screen-step">第 3 步／3・搜尋結果</span>
+          <span class="screen-step" id="resultsStepLabel">第 3 步／3・搜尋結果</span>
         </div>
         <div class="panel result-panel" id="resultPanel" aria-live="polite">
           <div class="result-heading">
@@ -555,10 +591,13 @@
       function showScreen(screenName) {
         const screens = {
           home: $("homeScreen"),
+          groupEntry: $("groupEntryScreen"),
           settings: $("settingsScreen"),
           results: $("resultsScreen")
         };
         Object.keys(screens).forEach((name) => { screens[name].hidden = name !== screenName; });
+        if ($("settingsStepLabel")) $("settingsStepLabel").textContent = state.mode === "group" ? "第 3 步／4・用餐設定" : "第 2 步／3・用餐設定";
+        if ($("resultsStepLabel")) $("resultsStepLabel").textContent = state.mode === "group" ? "第 4 步／4・搜尋結果" : "第 3 步／3・搜尋結果";
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
@@ -633,25 +672,23 @@
       function renderPeople() {
         const editablePeople = state.roomCode ? state.people.slice(0, 1) : state.people;
         $("peopleList").innerHTML = editablePeople.map((person, index) => {
+          const selfLabel = state.joinMode ? '<strong class="person-self-label">我</strong>' : "";
+          const namePlaceholder = state.joinMode ? "暱稱（其他團員會看到）" : "用餐者名稱";
           const categoryButtons = ["日式", "台式", "韓式", "義式", "火鍋", "素食", "早午餐", "燒肉", "不限"].map((value) => {
             const active = value === "不限" ? person.cuisines.length === 0 && person.customCuisines.length === 0 : person.cuisines.includes(value);
             return '<button type="button" class="mini-chip' + (active ? " selected" : "") + '" data-type="personCuisine" data-person="' + index + '" data-value="' + value + '">' + value + '</button>';
           }).join("");
           const avoidButtons = avoids.map((value) => '<button type="button" class="mini-chip' + (person.avoid.includes(value) ? " selected" : "") + '" data-type="personAvoid" data-person="' + index + '" data-value="' + value + '">' + value + '</button>').join("");
-          return '<div class="person-card"><div class="person-top"><span class="person-dot">' + (index + 1) + '</span><input class="person-name" aria-label="用餐者名稱" placeholder="用餐者名稱" value="' + esc(person.name) + '" data-person-name="' + index + '" maxlength="12">' + (!state.joinMode && state.people.length > 1 ? '<button class="remove-person" type="button" data-remove="' + index + '" aria-label="移除用餐者">×</button>' : "") + '</div><div class="person-controls"><span class="mini-label">預算</span>' + budgets.map((value) => '<button type="button" class="mini-chip' + (!person.budgetCustom && person.budget === value ? " selected" : "") + '" data-type="personBudget" data-person="' + index + '" data-value="' + value + '">$' + value + '</button>').join("") + '</div><div class="custom-entry"><input class="custom-input money" type="number" min="1" max="1000000" inputmode="numeric" placeholder="自訂金額" aria-label="' + esc(person.name || "用餐者") + '的自訂預算" value="' + (person.budgetDraft || (person.budgetCustom ? person.budget : "")) + '" data-person-budget-input="' + index + '"><button class="custom-add' + (person.budgetCustom ? ' selected' : '') + '" type="button" data-set-person-budget="' + index + '">使用自訂預算</button></div><div class="person-controls"><span class="mini-label">口味</span>' + categoryButtons + '</div><div class="custom-entry"><input class="custom-input" placeholder="其他口味，例如：泰式料理" aria-label="' + esc(person.name || "用餐者") + '的自訂口味" data-person-cuisine-input="' + index + '"><button class="custom-add" type="button" data-add-person-cuisine="' + index + '">加入口味</button></div><div class="option-row">' + person.customCuisines.map((value) => '<span class="custom-tag">' + esc(value) + '<button type="button" data-remove-custom="personCuisine" data-person="' + index + '" data-value="' + esc(value) + '" aria-label="移除 ' + esc(value) + '">×</button></span>').join("") + '</div><div class="person-controls"><span class="mini-label">忌口</span>' + avoidButtons + '</div><div class="custom-entry"><input class="custom-input" placeholder="自訂忌口，例如：香菜" aria-label="' + esc(person.name || "用餐者") + '的自訂忌口" data-person-avoid-input="' + index + '"><button class="custom-add" type="button" data-add-person-avoid="' + index + '">加入忌口</button></div><div class="option-row">' + person.customAvoid.map((value) => '<span class="custom-tag">' + esc(value) + '<button type="button" data-remove-custom="personAvoid" data-person="' + index + '" data-value="' + esc(value) + '" aria-label="移除 ' + esc(value) + '">×</button></span>').join("") + '</div></div>';
+          return '<div class="person-card"><div class="person-top"><span class="person-dot">' + (index + 1) + '</span>' + selfLabel + '<input class="person-name" aria-label="用餐者名稱" placeholder="' + namePlaceholder + '" value="' + esc(person.name) + '" data-person-name="' + index + '" maxlength="12">' + (!state.joinMode && state.people.length > 1 ? '<button class="remove-person" type="button" data-remove="' + index + '" aria-label="移除用餐者">×</button>' : "") + '</div><div class="person-controls"><span class="mini-label">預算</span>' + budgets.map((value) => '<button type="button" class="mini-chip' + (!person.budgetCustom && person.budget === value ? " selected" : "") + '" data-type="personBudget" data-person="' + index + '" data-value="' + value + '">$' + value + '</button>').join("") + '</div><div class="custom-entry"><input class="custom-input money" type="number" min="1" max="1000000" inputmode="numeric" placeholder="自訂金額" aria-label="' + esc(person.name || "用餐者") + '的自訂預算" value="' + (person.budgetDraft || (person.budgetCustom ? person.budget : "")) + '" data-person-budget-input="' + index + '"><button class="custom-add' + (person.budgetCustom ? ' selected' : '') + '" type="button" data-set-person-budget="' + index + '">使用自訂預算</button></div><div class="person-controls"><span class="mini-label">口味</span>' + categoryButtons + '</div><div class="custom-entry"><input class="custom-input" placeholder="其他口味，例如：泰式料理" aria-label="' + esc(person.name || "用餐者") + '的自訂口味" data-person-cuisine-input="' + index + '"><button class="custom-add" type="button" data-add-person-cuisine="' + index + '">加入口味</button></div><div class="option-row">' + person.customCuisines.map((value) => '<span class="custom-tag">' + esc(value) + '<button type="button" data-remove-custom="personCuisine" data-person="' + index + '" data-value="' + esc(value) + '" aria-label="移除 ' + esc(value) + '">×</button></span>').join("") + '</div><div class="person-controls"><span class="mini-label">忌口</span>' + avoidButtons + '</div><div class="custom-entry"><input class="custom-input" placeholder="自訂忌口，例如：香菜" aria-label="' + esc(person.name || "用餐者") + '的自訂忌口" data-person-avoid-input="' + index + '"><button class="custom-add" type="button" data-add-person-avoid="' + index + '">加入忌口</button></div><div class="option-row">' + person.customAvoid.map((value) => '<span class="custom-tag">' + esc(value) + '<button type="button" data-remove-custom="personAvoid" data-person="' + index + '" data-value="' + esc(value) + '" aria-label="移除 ' + esc(value) + '">×</button></span>').join("") + '</div></div>';
         }).join("");
         const others = state.roomCode ? state.roomMembers.filter((member) => member.memberId !== state.memberId) : [];
         $("remoteMembers").innerHTML = others.map((member) => '<div class="member-summary"><strong>' + esc(member.name || "用餐者") + '</strong><span>預算 $' + Number(member.budget || 0).toLocaleString("zh-TW") + '</span><span>' + esc([].concat(member.cuisines || [], member.customCuisines || []).join("、") || "口味不限") + '</span><span>' + esc([].concat(member.avoid || [], member.customAvoid || []).length ? "已填忌口" : "無忌口") + '</span></div>').join("");
         $("addPerson").hidden = state.joinMode || Boolean(state.roomCode);
-        $("sharePanel").hidden = false;
-        $("createInvite").hidden = Boolean(state.roomCode);
-        $("roomDetails").hidden = !state.roomCode;
-        $("roomCodeInput").parentElement.hidden = Boolean(state.roomCode);
-        $("leaveRoom").hidden = !state.joinMode;
+        $("groupRoomSummary").hidden = !state.roomCode;
+        $("groupRoomCodeDisplay").textContent = state.roomCode;
+        $("leaveRoom").hidden = !state.roomCode;
         if (state.roomCode) {
-          $("roomCodeDisplay").textContent = state.roomCode;
           $("groupHint").textContent = "共享房間已開啟；目前 " + state.roomMembers.length + " 位加入者的偏好會共同排序。";
-          $("roomStatus").textContent = "偏好會自動同步；房間在伺服器重啟前有效。";
         } else if (state.joinMode) {
           $("groupTitle").textContent = "加入這場聚餐";
           $("groupHint").textContent = "加入房間後，填寫你的偏好；大家會出現在同一份聚餐中。";
@@ -1211,7 +1248,11 @@
       function loadRoomDraft(code, memberId, fallback) {
         try {
           const raw = localStorage.getItem(draftKey(code, memberId));
-          if (raw) return Object.assign(createPerson("朋友"), JSON.parse(raw));
+          if (raw) {
+            const profile = Object.assign(createPerson(""), JSON.parse(raw));
+            if (["朋友", "用餐者", "我"].includes(profile.name)) profile.name = "";
+            return profile;
+          }
         } catch (error) { /* Start with the current local preferences if storage is unavailable. */ }
         return fallback;
       }
@@ -1285,11 +1326,6 @@
         $("location").readOnly = true;
         $("radius").disabled = true;
         $("locateButton").disabled = true;
-        $("roomCodeDisplay").textContent = state.roomCode;
-        $("roomUrlInput").value = roomLink(state.roomCode) || "請透過 GitHub Pages 網址開啟本頁，再複製邀請連結。";
-        $("roomDetails").hidden = false;
-        $("roomCodeInput").parentElement.hidden = true;
-        $("createInvite").hidden = true;
         $("roomStatus").textContent = "偏好會自動同步；房間資料暫存於伺服器，伺服器重啟後會清除。";
         renderRemoteMembers();
         if (newResultSet && state.results.length) {
@@ -1351,9 +1387,9 @@
           const data = await apiRequest("/api/rooms/" + encodeURIComponent(cleanCode));
           state.roomCode = data.code;
           state.memberId = memberIdFor(state.roomCode);
-          const fallback = state.people[0] || createPerson("朋友");
+          const fallback = state.people[0] || createPerson("");
           const profile = loadRoomDraft(state.roomCode, state.memberId, fallback);
-          if (!profile.name) profile.name = "朋友";
+          if (["朋友", "用餐者", "我"].includes(profile.name)) profile.name = "";
           state.people = [profile];
           state.joinMode = true;
           state.mode = "group";
@@ -1366,6 +1402,7 @@
           renderPeople();
           await syncMyRoomPrefs(false);
           startRoomPolling();
+          showScreen(state.results.length ? "results" : "settings");
           showToast("已加入共享聚餐；你的偏好會自動同步。");
         } catch (error) {
           state.roomConnected = false;
@@ -1384,7 +1421,7 @@
         state.memberId = "";
         state.roomMembers = [];
         state.joinMode = false;
-        state.mode = "solo";
+        state.mode = "group";
         state.results = [];
         state.nextPageToken = "";
         state.searchParams = null;
@@ -1398,15 +1435,16 @@
         $("locateButton").disabled = false;
         $("soloTab").hidden = false;
         $("roomCodeInput").value = "";
-        $("roomStatus").textContent = "共享聚餐已離開。";
+        $("roomStatus").textContent = "你已退出聚餐，可以建立或加入另一場。";
         if (window.location.protocol !== "file:") history.replaceState(null, "", cleanBaseUrl().toString());
         saveHostPeople();
-        setMode("solo");
+        setMode("group");
         renderPeople();
         $("resultTitle").textContent = "好吃的，正在等你";
         $("resultSubtitle").textContent = "選好條件，Foodie 幫你挑。";
         $("resultContent").innerHTML = '<div class="empty-state"><div class="empty-illustration">🥢</div><h3>今天想吃什麼？</h3><p>選好時段與條件，Foodie 幫你整理推薦。</p></div>';
-        showToast("已返回用餐模式，可以重新選擇自己吃或揪團吃。");
+        showScreen("groupEntry");
+        showToast("已退出聚餐，可以建立或加入另一場。");
       }
 
       async function createGroupInvite() {
@@ -1419,8 +1457,8 @@
         $("roomStatus").textContent = "正在建立共享聚餐…";
         try {
           const data = await apiRequest("/api/rooms", { method: "POST", body: JSON.stringify({ code: makeRoomCode(), location: $("location").value.trim(), radius: $("radius").value, mealPeriod: state.mealPeriod }) });
-          const person = state.people[0] || createPerson("我");
-          if (!person.name) person.name = "我";
+          const person = state.people[0] || createPerson("");
+          if (["我", "朋友", "用餐者"].includes(person.name)) person.name = "";
           state.people = [person];
           state.roomCode = data.code;
           state.memberId = memberIdFor(state.roomCode);
@@ -1433,6 +1471,7 @@
           renderPeople();
           await syncMyRoomPrefs(false);
           startRoomPolling();
+          showScreen("settings");
           const link = roomLink(state.roomCode);
           if (link) await copyOrShare(link, "加入 Foodie 共享聚餐，和大家一起選今天吃什麼。房間代碼：" + state.roomCode);
           else showToast("已建立房間。請透過 GitHub Pages 網址開啟本頁再分享。" );
@@ -1451,7 +1490,7 @@
         try {
           state.serverInfo = await apiRequest("/api/info");
           if (!state.roomCode) $("roomStatus").textContent = "共享服務已連線；建立房間後可分享連結或代碼。";
-          if (state.roomCode) $("roomUrlInput").value = roomLink(state.roomCode);
+          if (state.roomCode) $("groupRoomCodeDisplay").textContent = state.roomCode;
         } catch (error) {
           $("roomStatus").textContent = window.location.protocol === "file:" ? "請透過 GitHub Pages 網址開啟本頁，並確認 Google Apps Script 已部署。" : "雲端服務未連線；請確認 Apps Script 網址設定正確。";
         }
@@ -1549,9 +1588,22 @@
       });
 
       $("soloTab").addEventListener("click", () => { if (!state.joinMode) setMode("solo"); });
-      $("groupTab").addEventListener("click", () => setMode("group"));
+      $("groupTab").addEventListener("click", () => {
+        setMode("group");
+        showScreen(state.roomCode ? "settings" : "groupEntry");
+      });
       $("startButton").addEventListener("click", () => showScreen("settings"));
       $("backHomeButton").addEventListener("click", () => showScreen("home"));
+      $("backGroupModeButton").addEventListener("click", () => {
+        setMode("solo");
+        if (state.joinMode && !state.roomCode) {
+          state.joinMode = false;
+          $("soloTab").hidden = false;
+          showScreen("home");
+        } else {
+          showScreen("settings");
+        }
+      });
       $("backSettingsButton").addEventListener("click", () => showScreen("settings"));
       $("decideButton").addEventListener("click", showResults);
       $("goGroupSettings").addEventListener("click", function () {
@@ -1687,7 +1739,7 @@
       renderSolo();
       renderPeople();
       setMode(state.mode);
-      showScreen(joinMode ? "settings" : "home");
+      showScreen(joinMode ? "groupEntry" : "home");
       loadServerInfo();
       if (roomFromUrl) enterRoom(roomFromUrl);
     })();
