@@ -214,10 +214,17 @@
     .home-start-button .home-arrow { font-size: 28px; font-weight: 500; }
     .hero-visual { position: absolute; z-index: 0; inset: 0; pointer-events: none; }
     .plate { position: absolute; top: 50%; right: 11%; width: 390px; height: 390px; display: grid; place-items: center; border: 17px solid white; border-radius: 50%; background: #f5d78d; box-shadow: 0 18px 45px rgba(154,116,42,.17), inset 0 0 0 2px #e9bd62; font-size: 174px; transform: translateY(-50%) rotate(-8deg); }
-    .float-note { position: absolute; padding: 14px 18px; border-radius: 18px; background: white; box-shadow: var(--shadow); font-size: 15px; font-weight: 700; }
-    .float-note.one { top: 15%; right: 17%; transform: rotate(5deg); }
-    .float-note.two { bottom: 13%; left: 8%; transform: rotate(-5deg); }
-    .float-note b { color: var(--orange); }
+    .food-sticker { position: absolute; width: 112px; height: 104px; display: grid; align-content: center; justify-items: center; gap: 2px; border: 3px solid #fff; border-radius: 24px; box-shadow: 0 14px 28px rgba(52,62,47,.14); }
+    .food-sticker .food-emoji { font-size: 43px; line-height: 1.1; filter: drop-shadow(0 3px 2px rgba(52,62,47,.1)); }
+    .food-sticker small { color: #574d42; font-size: 11px; font-weight: 800; letter-spacing: .03em; }
+    .food-sticker.sushi { top: 14%; left: 8%; background: linear-gradient(145deg, #fff0e7, #ffd9c8); transform: rotate(-10deg); }
+    .food-sticker.burger { top: 13%; right: 7%; background: linear-gradient(145deg, #fff5d9, #ffdfa1); transform: rotate(8deg); }
+    .food-sticker.salad { top: 51%; left: 1%; width: 92px; height: 90px; border-radius: 22px; background: linear-gradient(145deg, #eff9df, #cae79b); transform: rotate(7deg); }
+    .food-sticker.pizza { bottom: 13%; left: 11%; background: linear-gradient(145deg, #fff0d8, #ffd59f); transform: rotate(7deg); }
+    .food-sticker.dessert { right: 11%; bottom: 13%; background: linear-gradient(145deg, #fff0f6, #f5cee0); transform: rotate(-8deg); }
+    .food-sparkle { position: absolute; color: #ef9e52; font-size: 26px; text-shadow: 0 2px 0 white; }
+    .food-sparkle.sparkle-one { top: 31%; left: 24%; }
+    .food-sparkle.sparkle-two { right: 25%; bottom: 26%; color: #e77e66; font-size: 20px; }
     .screen-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 12px; }
     .screen-step { color: var(--green); font-size: 11px; font-weight: 850; letter-spacing: .08em; }
     .screen-back { min-height: 36px; padding: 6px 11px; border: 1px solid #dfe8da; border-radius: 10px; color: var(--green); background: white; font-size: 12px; font-weight: 750; }
@@ -279,8 +286,14 @@
     @media (max-width: 850px) {
       .home-center { width: min(100%, 440px); padding: 30px 28px 32px; }
       .plate { top: 4%; right: 1%; width: 300px; height: 300px; border-width: 14px; font-size: 132px; transform: rotate(-8deg); }
-      .float-note.one { top: 18%; right: 8%; }
-      .float-note.two { left: 3%; }
+      .food-sticker { width: 98px; height: 92px; border-radius: 21px; }
+      .food-sticker .food-emoji { font-size: 38px; }
+      .food-sticker small { font-size: 10px; }
+      .food-sticker.sushi { top: 14%; left: 2%; }
+      .food-sticker.burger { top: 13%; right: 2%; }
+      .food-sticker.salad { top: 53%; left: 0; width: 80px; height: 78px; }
+      .food-sticker.pizza { bottom: 12%; left: 4%; }
+      .food-sticker.dessert { right: 4%; bottom: 12%; }
       .app-grid { grid-template-columns: 1fr; }
       .result-panel { min-height: 375px; }
       .empty-state { min-height: 250px; }
@@ -293,9 +306,15 @@
       .home-center { width: min(100%, 370px); padding: 27px 20px 29px; border-radius: 25px; }
       .home-screen .hero h1 { font-size: 36px; letter-spacing: -.8px; }
       .plate { top: 2%; right: 1%; width: 248px; height: 248px; border-width: 12px; font-size: 108px; transform: rotate(-8deg); }
-      .float-note { padding: 9px 12px; border-radius: 14px; font-size: 12px; }
-      .float-note.one { top: 21%; right: 0; }
-      .float-note.two { bottom: 10%; left: 0; }
+      .food-sticker { width: 72px; height: 72px; border-width: 2px; border-radius: 19px; }
+      .food-sticker .food-emoji { font-size: 30px; }
+      .food-sticker small { font-size: 9px; }
+      .food-sticker.sushi { top: 8%; left: 0; }
+      .food-sticker.burger { top: 8%; right: 0; }
+      .food-sticker.salad { top: 43%; left: -5px; width: 64px; height: 64px; }
+      .food-sticker.pizza { bottom: 7%; left: 0; }
+      .food-sticker.dessert { right: 0; bottom: 7%; }
+      .food-sparkle { font-size: 18px; }
       .app-grid { gap: 14px; padding-bottom: 35px; }
       .form-panel, .result-panel { padding: 19px; border-radius: 21px; }
       .section-head { align-items: center; flex-direction: row; }
@@ -350,8 +369,13 @@
           </div>
           <div class="hero-visual" aria-hidden="true">
             <div class="plate">🍜</div>
-            <div class="float-note one">選擇困難？<b>交給我！</b> ✨</div>
-            <div class="float-note two">附近好味道 <b>＋</b> 好心情</div>
+            <div class="food-sticker sushi"><span class="food-emoji">🍣</span><small>日式壽司</small></div>
+            <div class="food-sticker burger"><span class="food-emoji">🍔</span><small>人氣漢堡</small></div>
+            <div class="food-sticker salad"><span class="food-emoji">🥗</span><small>清爽沙拉</small></div>
+            <div class="food-sticker pizza"><span class="food-emoji">🍕</span><small>熱呼呼披薩</small></div>
+            <div class="food-sticker dessert"><span class="food-emoji">🍰</span><small>療癒甜點</small></div>
+            <span class="food-sparkle sparkle-one">✦</span>
+            <span class="food-sparkle sparkle-two">✧</span>
           </div>
         </div>
 
