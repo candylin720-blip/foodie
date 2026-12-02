@@ -222,10 +222,12 @@
     .group-entry-divider::before, .group-entry-divider::after { height: 1px; flex: 1; background: var(--line); content: ""; }
     .group-entry-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; }
     .group-entry-code .custom-input { min-height: 48px; font-size: 15px; letter-spacing: .1em; }
-    .group-room-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; padding: 12px; border: 1px solid #dce8d9; border-radius: 13px; background: #f8fbf6; }
-    .group-room-summary[hidden] { display: none !important; }
-    .group-room-summary strong { margin-right: auto; color: var(--green-dark); font-size: 13px; }
-    .group-room-summary .leave-room { width: auto; min-height: 34px; padding: 5px 10px; }
+    .group-entry-choices[hidden], .created-room-panel[hidden] { display: none !important; }
+    .created-room-panel { display: grid; gap: 12px; padding: 18px; border: 1px solid #dce8d9; border-radius: 15px; background: #f8fbf6; }
+    .created-room-panel h2 { margin: 0; font-size: 17px; }
+    .created-room-code { color: var(--green-dark); font-size: 24px; font-weight: 850; letter-spacing: .12em; }
+    .created-room-panel .custom-input { min-height: 44px; font-size: 12px; }
+    .group-settings-exit { margin-top: 12px; text-align: right; }
     .person-self-label { color: var(--green-dark); font-size: 17px; font-weight: 850; }
     .results-screen .result-panel { max-width: 920px; margin: 0 auto 36px; }
     .feedback-disclosure { margin: 0 auto 26px; max-width: 720px; border: 1px solid rgba(38,51,44,.06); border-radius: 16px; background: rgba(255,255,255,.68); }
@@ -374,21 +376,28 @@
           <span class="screen-step">第 2 步／4・加入聚餐</span>
         </div>
         <div class="screen-intro">
-          <div class="eyebrow">STEP 02 · JOIN YOUR TABLE</div>
+          <div class="eyebrow">STEP 02 · GROUP</div>
           <h1 id="groupEntryTitle">先加入同一場聚餐</h1>
-          <p>建立聚餐邀請朋友，或輸入朋友提供的代碼加入。</p>
+          <p>建立聚餐，或輸入代碼加入。</p>
         </div>
         <section class="panel form-panel" aria-label="建立或加入共享聚餐">
-          <div class="group-entry-actions">
-            <h2>建立共享聚餐</h2>
-            <p>建立後會產生聚餐連結與代碼，朋友加入後就能各自設定喜好。</p>
-            <button class="share-button" id="createInvite" type="button">↗ 建立共享聚餐</button>
+          <div class="group-entry-choices" id="groupEntryChoices">
+            <div class="group-entry-actions">
+              <button class="share-button" id="createInvite" type="button">建立共享聚餐</button>
+            </div>
+            <div class="group-entry-divider">或</div>
+            <label class="field-label" for="roomCodeInput">聚餐代碼</label>
+            <div class="group-entry-code">
+              <input class="custom-input" id="roomCodeInput" placeholder="輸入代碼" aria-label="聚餐代碼" autocomplete="one-time-code" autocapitalize="characters">
+              <button class="share-button secondary" id="joinRoom" type="button">加入</button>
+            </div>
           </div>
-          <div class="group-entry-divider">或加入朋友的聚餐</div>
-          <label class="field-label" for="roomCodeInput">聚餐代碼</label>
-          <div class="group-entry-code">
-            <input class="custom-input" id="roomCodeInput" placeholder="輸入朋友的聚餐代碼" aria-label="聚餐代碼" autocomplete="one-time-code" autocapitalize="characters">
-            <button class="share-button secondary" id="joinRoom" type="button">加入聚餐</button>
+          <div class="created-room-panel" id="createdRoomPanel" hidden>
+            <h2>共享聚餐已建立</h2>
+            <div><div class="field-help">聚餐代碼</div><strong class="created-room-code" id="inviteRoomCode"></strong></div>
+            <input class="custom-input" id="inviteRoomUrl" readonly aria-label="共享聚餐連結">
+            <button class="share-button secondary" id="copyRoomInvite" type="button">複製連結與代碼</button>
+            <button class="share-button" id="continueGroupSettings" type="button">前往偏好設定　→</button>
           </div>
           <p class="room-status" id="roomStatus" role="status" aria-live="polite">正在連線 Foodie 雲端服務…</p>
         </section>
@@ -446,14 +455,9 @@
               <div><div class="field-label" id="groupTitle">大家各自選喜歡的條件</div><div class="group-hint" id="groupHint">不限類型代表都可以接受，Foodie 會找共同選項。</div></div>
               <button class="text-button" id="addPerson" type="button">＋ 加一位</button>
             </div>
-            <div class="group-room-summary" id="groupRoomSummary" hidden>
-              <strong>聚餐代碼：<span class="room-code" id="groupRoomCodeDisplay"></span></strong>
-              <button class="share-button secondary" id="copyRoomCode" type="button">複製代碼</button>
-              <button class="share-button secondary" id="copyRoomLink" type="button">分享連結</button>
-              <button class="leave-room" id="leaveRoom" type="button" hidden>退出聚餐</button>
-            </div>
             <div class="people-list" id="peopleList"></div>
             <div class="member-summary-list" id="remoteMembers"></div>
+            <button class="text-button group-settings-exit" id="leaveRoom" type="button" hidden>退出共享聚餐</button>
           </div>
 
           <button class="go-button" id="decideButton" type="button"><span>✦</span> 幫我決定今天吃什麼 <span>→</span></button>
@@ -684,17 +688,15 @@
         const others = state.roomCode ? state.roomMembers.filter((member) => member.memberId !== state.memberId) : [];
         $("remoteMembers").innerHTML = others.map((member) => '<div class="member-summary"><strong>' + esc(member.name || "用餐者") + '</strong><span>預算 $' + Number(member.budget || 0).toLocaleString("zh-TW") + '</span><span>' + esc([].concat(member.cuisines || [], member.customCuisines || []).join("、") || "口味不限") + '</span><span>' + esc([].concat(member.avoid || [], member.customAvoid || []).length ? "已填忌口" : "無忌口") + '</span></div>').join("");
         $("addPerson").hidden = state.joinMode || Boolean(state.roomCode);
-        $("groupRoomSummary").hidden = !state.roomCode;
-        $("groupRoomCodeDisplay").textContent = state.roomCode;
         $("leaveRoom").hidden = !state.roomCode;
         if (state.roomCode) {
-          $("groupHint").textContent = "共享房間已開啟；目前 " + state.roomMembers.length + " 位加入者的偏好會共同排序。";
+          $("groupHint").textContent = "目前 " + state.roomMembers.length + " 位團員已加入。";
         } else if (state.joinMode) {
           $("groupTitle").textContent = "加入這場聚餐";
           $("groupHint").textContent = "加入房間後，填寫你的偏好；大家會出現在同一份聚餐中。";
         } else {
           $("groupTitle").textContent = "大家各自選喜歡的條件";
-          $("groupHint").textContent = "不限類型代表都可以接受；也可建立共享房間讓朋友各自加入。";
+          $("groupHint").textContent = "大家各自選喜好，Foodie 會找共同選項。";
         }
       }
 
@@ -1262,6 +1264,20 @@
         try { localStorage.setItem(draftKey(state.roomCode, state.memberId), JSON.stringify(state.people[0])); } catch (error) { /* Local persistence is optional. */ }
       }
 
+      function showCreatedRoomInvite() {
+        const link = roomLink(state.roomCode);
+        if (!state.roomCode || !link) {
+          showToast("請透過 Foodie 網址開啟本頁，再複製邀請資訊。");
+          return;
+        }
+        $("groupEntryChoices").hidden = true;
+        $("createdRoomPanel").hidden = false;
+        $("inviteRoomCode").textContent = state.roomCode;
+        $("inviteRoomUrl").value = link;
+        $("roomStatus").hidden = true;
+        showScreen("groupEntry");
+      }
+
       function roomLink(code) {
         let url = cleanBaseUrl();
         const host = url.hostname.toLowerCase();
@@ -1326,7 +1342,7 @@
         $("location").readOnly = true;
         $("radius").disabled = true;
         $("locateButton").disabled = true;
-        $("roomStatus").textContent = "偏好會自動同步；房間資料暫存於伺服器，伺服器重啟後會清除。";
+        $("roomStatus").textContent = "偏好會自動同步。";
         renderRemoteMembers();
         if (newResultSet && state.results.length) {
           state.restaurantCount = state.results.length;
@@ -1435,7 +1451,10 @@
         $("locateButton").disabled = false;
         $("soloTab").hidden = false;
         $("roomCodeInput").value = "";
-        $("roomStatus").textContent = "你已退出聚餐，可以建立或加入另一場。";
+        $("groupEntryChoices").hidden = false;
+        $("createdRoomPanel").hidden = true;
+        $("roomStatus").hidden = false;
+        $("roomStatus").textContent = "你已退出聚餐。";
         if (window.location.protocol !== "file:") history.replaceState(null, "", cleanBaseUrl().toString());
         saveHostPeople();
         setMode("group");
@@ -1449,9 +1468,7 @@
 
       async function createGroupInvite() {
         if (state.roomCode && state.roomConnected) {
-          const link = roomLink(state.roomCode);
-          if (!link) { showToast("請先透過 GitHub Pages 網址開啟本頁。"); return; }
-          await copyOrShare(link, "加入 Foodie 共享聚餐，和大家一起選今天吃什麼。房間代碼：" + state.roomCode);
+          showCreatedRoomInvite();
           return;
         }
         $("roomStatus").textContent = "正在建立共享聚餐…";
@@ -1471,10 +1488,8 @@
           renderPeople();
           await syncMyRoomPrefs(false);
           startRoomPolling();
-          showScreen("settings");
-          const link = roomLink(state.roomCode);
-          if (link) await copyOrShare(link, "加入 Foodie 共享聚餐，和大家一起選今天吃什麼。房間代碼：" + state.roomCode);
-          else showToast("已建立房間。請透過 GitHub Pages 網址開啟本頁再分享。" );
+          showCreatedRoomInvite();
+          showToast("聚餐已建立。");
         } catch (error) {
           $("roomStatus").textContent = "無法連線共享服務；請確認 Google Apps Script 已完成部署。";
           showToast(error.message || "無法建立共享聚餐。" );
@@ -1489,8 +1504,7 @@
       async function loadServerInfo() {
         try {
           state.serverInfo = await apiRequest("/api/info");
-          if (!state.roomCode) $("roomStatus").textContent = "共享服務已連線；建立房間後可分享連結或代碼。";
-          if (state.roomCode) $("groupRoomCodeDisplay").textContent = state.roomCode;
+          if (!state.roomCode) $("roomStatus").textContent = "共享服務已連線。";
         } catch (error) {
           $("roomStatus").textContent = window.location.protocol === "file:" ? "請透過 GitHub Pages 網址開啟本頁，並確認 Google Apps Script 已部署。" : "雲端服務未連線；請確認 Apps Script 網址設定正確。";
         }
@@ -1595,6 +1609,11 @@
       $("startButton").addEventListener("click", () => showScreen("settings"));
       $("backHomeButton").addEventListener("click", () => showScreen("home"));
       $("backGroupModeButton").addEventListener("click", () => {
+        if (state.roomCode) {
+          setMode("group");
+          showScreen("settings");
+          return;
+        }
         setMode("solo");
         if (state.joinMode && !state.roomCode) {
           state.joinMode = false;
@@ -1694,17 +1713,20 @@
       $("createInvite").addEventListener("click", createGroupInvite);
       $("leaveRoom").addEventListener("click", leaveSharedRoom);
       $("joinRoom").addEventListener("click", () => enterRoom($("roomCodeInput").value));
+      $("continueGroupSettings").addEventListener("click", () => showScreen("settings"));
+      $("copyRoomInvite").addEventListener("click", async function () {
+        const link = roomLink(state.roomCode);
+        const invitation = "Foodie 共享聚餐\n聚餐代碼：" + state.roomCode + "\n加入連結：" + link;
+        try {
+          if (!navigator.clipboard || !window.isSecureContext) throw new Error("Clipboard API unavailable");
+          await navigator.clipboard.writeText(invitation);
+          showToast("連結與代碼已複製。");
+        } catch (error) {
+          window.prompt("請複製連結與代碼：", invitation);
+        }
+      });
       $("roomCodeInput").addEventListener("input", function () { this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12); });
       $("roomCodeInput").addEventListener("keydown", function (event) { if (event.key === "Enter") { event.preventDefault(); $("joinRoom").click(); } });
-      $("copyRoomCode").addEventListener("click", async function () {
-        if (navigator.clipboard) { await navigator.clipboard.writeText(state.roomCode); showToast("聚餐代碼已複製。"); }
-        else window.prompt("請複製聚餐代碼：", state.roomCode);
-      });
-      $("copyRoomLink").addEventListener("click", function () {
-        const link = roomLink(state.roomCode);
-        if (!link) { showToast("請透過 GitHub Pages 網址開啟本頁。"); return; }
-        copyOrShare(link, "加入 Foodie 共享聚餐，和大家一起選今天吃什麼。房間代碼：" + state.roomCode);
-      });
       $("locateButton").addEventListener("click", function () {
         if (!navigator.geolocation) { showToast("這個瀏覽器不支援定位，請手動輸入地點。"); return; }
         $("locationHelp").textContent = "定位中…";
