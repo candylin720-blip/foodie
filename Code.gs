@@ -313,13 +313,9 @@ function foodieOsmRestaurants_(location, radiusKm) {
   const query = "[out:json][timeout:25];(nwr(around:" + radiusM + "," + center.lat + "," + center.lon + ")[\"amenity\"~\"^(restaurant|fast_food|cafe|food_court|ice_cream)$\"];nwr(around:" + radiusM + "," + center.lat + "," + center.lon + ")[\"shop\"~\"^(bakery|deli|tea|confectionery)$\"];);out center tags;";
   let payload = null;
   for (let i = 0; i < FOODIE_OVERPASS_ENDPOINTS.length; i++) {
-    const lock = LockService.getScriptLock();
-    lock.waitLock(30000);
+    const delay = foodieReserveRequestSlot_("FOODIE_OVERPASS_LAST_REQUEST", 1050);
+    if (delay > 0) Utilities.sleep(delay);
     try {
-      const props = PropertiesService.getScriptProperties();
-      const previous = Number(props.getProperty("FOODIE_OVERPASS_LAST_REQUEST") || 0);
-      const delay = 1050 - (Date.now() - previous);
-      if (delay > 0) Utilities.sleep(delay);
       payload = foodieFetchJson_(FOODIE_OVERPASS_ENDPOINTS[i], {
         method: "post",
         contentType: "application/x-www-form-urlencoded",
@@ -327,13 +323,9 @@ function foodieOsmRestaurants_(location, radiusKm) {
         headers: { "User-Agent": FOODIE_USER_AGENT },
         muteHttpExceptions: true
       });
-      props.setProperty("FOODIE_OVERPASS_LAST_REQUEST", String(Date.now()));
       break;
     } catch (error) {
-      PropertiesService.getScriptProperties().setProperty("FOODIE_OVERPASS_LAST_REQUEST", String(Date.now()));
       if (i === FOODIE_OVERPASS_ENDPOINTS.length - 1) throw new Error("免費地圖搜尋端點目前忙碌，請稍後再搜尋。");
-    } finally {
-      lock.releaseLock();
     }
   }
   if (!payload || !Array.isArray(payload.elements)) throw new Error("免費地圖搜尋回應格式不正確，請稍後再試。");
@@ -390,26 +382,34 @@ function foodieGeocode_(location) {
   const cached = cache.get(key);
   if (cached) return JSON.parse(cached);
 
-  const lock = LockService.getScriptLock();
-  lock.waitLock(30000);
-  let matches;
-  try {
-    const again = cache.get(key);
-    if (again) return JSON.parse(again);
-    const props = PropertiesService.getScriptProperties();
-    const previous = Number(props.getProperty("FOODIE_GEOCODE_LAST_REQUEST") || 0);
-    const delay = 1050 - (Date.now() - previous);
-    if (delay > 0) Utilities.sleep(delay);
-    const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=zh-TW&q=" + encodeURIComponent(location);
-    matches = foodieFetchJson_(url, { headers: { "User-Agent": FOODIE_USER_AGENT, "Accept-Language": "zh-TW" }, muteHttpExceptions: true });
-    props.setProperty("FOODIE_GEOCODE_LAST_REQUEST", String(Date.now()));
-  } finally {
-    lock.releaseLock();
-  }
+  const again = cache.get(key);
+  if (again) return JSON.parse(again);
+  const delay = foodieReserveRequestSlot_("FOODIE_GEOCODE_LAST_REQUEST", 1050);
+  if (delay > 0) Utilities.sleep(delay);
+  const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=zh-TW&q=" + encodeURIComponent(location);
+  const matches = foodieFetchJson_(url, { headers: { "User-Agent": FOODIE_USER_AGENT, "Accept-Language": "zh-TW" }, muteHttpExceptions: true });
   if (!Array.isArray(matches) || !matches.length) throw new Error("找不到這個地點。請試試「縣市＋行政區」或附近地標。");
   const result = { lat: Number(matches[0].lat), lon: Number(matches[0].lon), label: String(matches[0].display_name || location) };
   try { cache.put(key, JSON.stringify(result), 1800); } catch (error) { /* Ignore cache failures. */ }
   return result;
+}
+
+function foodieReserveRequestSlot_(propertyName, intervalMs) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let delay = 0;
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const now = Date.now();
+    let previous = Number(props.getProperty(propertyName) || 0);
+    if (!Number.isFinite(previous)) previous = 0;
+    const reservedAt = Math.max(now, previous + intervalMs);
+    props.setProperty(propertyName, String(reservedAt));
+    delay = reservedAt - now;
+  } finally {
+    lock.releaseLock();
+  }
+  return delay;
 }
 
 function foodieFetchJson_(url, options) {
