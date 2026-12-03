@@ -206,10 +206,10 @@
     body.home-active .shell { width: 100%; }
     body.home-active header, body.home-active footer { display: none; }
     .home-screen { min-height: 100svh; min-height: 100dvh; display: flex; flex-direction: column; align-items: stretch; padding: 0; }
-    .home-stage { position: relative; flex: 0 0 100svh; flex-basis: 100dvh; width: 100%; height: 100svh; height: 100dvh; min-height: 560px; margin: 0 auto; overflow: visible; isolation: isolate; }
-    .home-cover-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    .home-stage { position: relative; flex: 0 0 100svh; flex-basis: 100dvh; width: 100%; height: 100svh; height: 100dvh; min-height: 560px; margin: 0 auto; overflow: hidden; isolation: isolate; }
+    .home-cover-art { position: absolute; inset: 0 0 auto; width: 100%; height: 112%; object-fit: cover; object-position: center top; clip-path: inset(0 0 9% 0); }
     .home-center { position: absolute; z-index: 1; top: 31%; left: 50%; width: min(72%, 1000px); height: 41%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 28px 8%; isolation: isolate; text-align: center; transform: translateX(-50%); }
-    .home-cloud { position: absolute; z-index: -1; inset: -4% -5%; width: 110%; height: 108%; overflow: visible; filter: drop-shadow(0 14px 17px rgba(132, 71, 37, .13)); }
+    .home-cloud { position: absolute; z-index: -1; top: -8%; left: -5%; width: 110%; height: 138%; overflow: visible; filter: drop-shadow(0 14px 17px rgba(132, 71, 37, .13)); }
     .cover-brand { position: absolute; z-index: 2; top: 2.5%; left: 2%; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 18px; color: var(--green); background: rgba(255, 248, 234, .98); box-shadow: 0 4px 13px rgba(114, 74, 37, .12); font-size: clamp(15px, 2vw, 22px); font-weight: 900; }
     .home-screen .hero h1 { margin: 0; color: #d9342e; font-size: clamp(36px, 5vw, 64px); line-height: 1.15; letter-spacing: -.04em; text-shadow: 0 2px 0 rgba(255,255,255,.5); }
     .home-screen .hero h1::after { display: block; width: 43%; height: 6px; margin: 8px auto 0; border-radius: 100%; background: var(--yellow); content: ""; transform: rotate(-2deg); }
@@ -220,6 +220,9 @@
     .home-start-button span { font-size: 28px; font-weight: 850; }
     .home-start-button .home-arrow { font-size: 30px; font-weight: 500; }
     .home-cover-art { user-select: none; pointer-events: none; }
+    .results-home-action { display: flex; justify-content: center; margin: 18px auto 0; }
+    .results-home-button { min-height: 48px; padding: 11px 26px; border: 0; border-radius: 999px; color: #fff; background: var(--green); box-shadow: 0 5px 0 #ffd05a, 0 9px 18px rgba(48, 101, 64, .15); font-size: 15px; font-weight: 800; }
+    .results-home-button:hover { background: var(--green-dark); }
     .feedback-disclosure { position: relative; z-index: 2; flex: none; width: min(89%, 1280px); margin: 16px auto 20px; border: 1px solid rgba(227, 207, 174, .8); border-radius: 999px; background: rgba(255, 254, 249, .98); box-shadow: 0 7px 20px rgba(100, 64, 35, .06); scroll-margin-top: 16px; }
     .feedback-disclosure > summary { min-height: 52px; padding: 13px 24px; color: #39764f; cursor: pointer; font-size: clamp(12px, 1.35vw, 17px); font-weight: 800; list-style: disclosure-closed inside; }
     .feedback-disclosure[open] { border-radius: 24px; }
@@ -292,6 +295,7 @@
       body:not(.home-active) .shell { width: min(100% - 28px, 480px); }
       body.home-active .home-stage { width: 100%; flex-basis: 100svh; flex-basis: 100dvh; height: 100svh; height: 100dvh; min-height: 560px; max-height: none; aspect-ratio: auto; }
       body.home-active .home-center { top: 31%; width: 94%; height: 41%; gap: 15px; padding: 17px 7%; }
+      body.home-active .home-cloud { top: -8%; left: -8%; width: 116%; height: 138%; }
       body.home-active .home-screen .hero h1 { font-size: clamp(29px, 8.5vw, 40px); letter-spacing: -.06em; }
       body.home-active .home-start-button { min-height: 54px; padding: 9px 13px; box-shadow: 0 6px 0 #ffc947, 0 11px 20px rgba(43, 103, 64, .2); }
       body.home-active .home-start-button strong { font-size: 17px; }
@@ -587,6 +591,9 @@
               <p id="rouletteWinnerAddress"></p>
             </div>
           </section>
+          <div class="results-home-action">
+            <button class="results-home-button" id="resultsHomeButton" type="button">← 返回起始頁</button>
+          </div>
         </div>
       </section>
     </main>
@@ -1722,6 +1729,7 @@
       });
       $("startButton").addEventListener("click", () => showScreen("settings"));
       $("backHomeButton").addEventListener("click", () => showScreen("home"));
+      $("resultsHomeButton").addEventListener("click", () => showScreen("home"));
       $("backGroupModeButton").addEventListener("click", () => {
         if (state.roomCode) {
           setMode("group");
