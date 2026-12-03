@@ -212,8 +212,10 @@
     .home-stage::after { position: absolute; z-index: 0; inset: 0; background: linear-gradient(180deg, transparent 78%, rgba(255, 244, 226, .72)); content: ""; pointer-events: none; }
     .home-art-frame { position: relative; z-index: 1; width: min(100%, 102.3vh); width: min(100%, 102.3dvh); aspect-ratio: 1268 / 1240; overflow: hidden; }
     .home-cover-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; user-select: none; pointer-events: none; }
+    .home-cover-art.mobile-cover, .mobile-feedback-hitarea { display: none; }
     .home-cover-cleanup { position: absolute; z-index: 2; inset: auto 0 1.8%; height: 7.5%; background: linear-gradient(to bottom, transparent, #fff4e2 17%, #fff4e2 83%, transparent); pointer-events: none; }
     .home-start-hitarea { position: absolute; z-index: 3; top: 58%; left: 50.5%; width: 51%; height: 13%; min-height: 48px; padding: 0; transform: translate(-50%, -50%); border: 0; border-radius: 999px; color: transparent; background: transparent; box-shadow: none; }
+    .mobile-feedback-hitarea { position: absolute; z-index: 4; left: 50%; top: 96%; width: 92%; height: 5.5%; min-height: 36px; padding: 0; transform: translate(-50%, -50%); border: 0; border-radius: 999px; color: transparent; background: transparent; box-shadow: none; }
     .home-start-hitarea:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
     .results-home-action { display: flex; justify-content: center; margin: 18px auto 0; }
     .results-home-button { min-height: 48px; padding: 11px 26px; border: 0; border-radius: 999px; color: #fff; background: var(--green); box-shadow: 0 5px 0 #ffd05a, 0 9px 18px rgba(48, 101, 64, .15); font-size: 15px; font-weight: 800; }
@@ -288,8 +290,16 @@
       .shell { width: min(100% - 28px, 480px); }
       header { min-height: 68px; }
       body:not(.home-active) .shell { width: min(100% - 28px, 480px); }
-      body.home-active .home-stage { width: 100%; flex-basis: 100svh; flex-basis: 100dvh; height: 100svh; height: 100dvh; min-height: 560px; max-height: none; aspect-ratio: auto; }
+      body.home-active .home-stage { width: 100%; height: auto; min-height: 0; flex: none; display: block; overflow: visible; background: #fff4e2; }
+      body.home-active .home-stage::before, body.home-active .home-stage::after { display: none; }
+      body.home-active .home-art-frame { width: 100%; height: auto; aspect-ratio: 853 / 1844; overflow: hidden; }
+      body.home-active .home-cover-art.desktop-cover, body.home-active .home-cover-cleanup { display: none; }
+      body.home-active .home-cover-art.mobile-cover { display: block; object-fit: cover; }
+      body.home-active .home-start-hitarea { top: 60.8%; left: 50%; width: 65%; height: 11%; min-height: 36px; }
+      body.home-active .mobile-feedback-hitarea { display: block; }
+      body.home-active .feedback-disclosure:not([open]) { display: none; }
       body.home-active .feedback-disclosure { width: calc(100% - 24px); margin: 12px auto 16px; border-radius: 999px; }
+      body.home-active .feedback-disclosure > summary { display: none; }
       body.home-active .feedback-disclosure > summary { min-height: 40px; padding: 8px 12px; font-size: 12px; }
       body.home-active .feedback-disclosure .feedback-panel { grid-template-columns: 1fr; gap: 12px; max-height: 58svh; padding: 16px; }
       .app-grid { gap: 14px; padding-bottom: 35px; }
@@ -371,14 +381,16 @@
       <section class="page home-screen" id="homeScreen" aria-labelledby="homeTitle">
         <div class="home-stage">
           <div class="home-art-frame">
-            <img class="home-cover-art" src="./foodie-cover-art.png" alt="" aria-hidden="true">
+            <img class="home-cover-art desktop-cover" src="./foodie-cover-art.png" alt="" aria-hidden="true">
+            <img class="home-cover-art mobile-cover" src="./foodie-cover-mobile.png" alt="" aria-hidden="true">
             <span class="home-cover-cleanup" aria-hidden="true"></span>
             <h1 class="sr-only" id="homeTitle">今天吃什麼？</h1>
             <button class="home-start-hitarea" id="startButton" type="button" aria-label="開始選擇"><span class="sr-only">開始選擇</span></button>
+            <button class="mobile-feedback-hitarea" id="mobileFeedbackHitarea" type="button" aria-label="提供建議或回報問題"><span class="sr-only">提供建議或回報問題</span></button>
           </div>
         </div>
 
-        <details class="feedback-disclosure">
+        <details class="feedback-disclosure" id="feedbackDisclosure">
             <summary>想提供建議或回報問題？</summary>
             <section class="panel feedback-panel" aria-labelledby="feedbackTitle">
               <div class="feedback-copy">
@@ -1705,6 +1717,11 @@
         showScreen(state.roomCode ? "settings" : "groupEntry");
       });
       $("startButton").addEventListener("click", () => showScreen("settings"));
+      $("mobileFeedbackHitarea").addEventListener("click", () => {
+        const disclosure = $("feedbackDisclosure");
+        disclosure.open = true;
+        disclosure.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
       $("backHomeButton").addEventListener("click", () => showScreen("home"));
       $("resultsHomeButton").addEventListener("click", () => showScreen("home"));
       $("backGroupModeButton").addEventListener("click", () => {
