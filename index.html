@@ -208,9 +208,10 @@
     body.home-active header, body.home-active footer { display: none; }
     .home-screen { min-height: 100svh; min-height: 100dvh; display: flex; flex-direction: column; align-items: stretch; padding: 0; }
     .home-stage { position: relative; flex: 0 0 100svh; flex-basis: 100dvh; width: 100%; height: 100svh; height: 100dvh; min-height: 560px; margin: 0 auto; display: grid; place-items: center; overflow: hidden; isolation: isolate; background: radial-gradient(circle at 10% 20%, rgba(255, 201, 71, .2), transparent 24%), radial-gradient(circle at 90% 80%, rgba(232, 61, 45, .1), transparent 27%), #fff4e2; }
-    .home-art-frame { position: relative; z-index: 1; width: min(100%, 112vh); width: min(100%, 112dvh); aspect-ratio: 1.12 / 1; overflow: hidden; }
-    .home-cover-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; user-select: none; pointer-events: none; }
-    .home-start-hitarea { position: absolute; z-index: 2; top: 63%; left: 50.5%; width: 51%; height: 13%; min-height: 48px; padding: 0; transform: translate(-50%, -50%); border: 0; border-radius: 999px; color: transparent; background: transparent; box-shadow: none; }
+    .home-art-frame { position: relative; z-index: 1; width: min(100%, 102.3vh); width: min(100%, 102.3dvh); aspect-ratio: 1268 / 1240; overflow: hidden; }
+    .home-cover-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; user-select: none; pointer-events: none; }
+    .home-cover-cleanup { position: absolute; z-index: 2; inset: auto 0 1.8%; height: 7.5%; background: linear-gradient(to bottom, transparent, #fff4e2 17%, #fff4e2 83%, transparent); pointer-events: none; }
+    .home-start-hitarea { position: absolute; z-index: 3; top: 58%; left: 50.5%; width: 51%; height: 13%; min-height: 48px; padding: 0; transform: translate(-50%, -50%); border: 0; border-radius: 999px; color: transparent; background: transparent; box-shadow: none; }
     .home-start-hitarea:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
     .results-home-action { display: flex; justify-content: center; margin: 18px auto 0; }
     .results-home-button { min-height: 48px; padding: 11px 26px; border: 0; border-radius: 999px; color: #fff; background: var(--green); box-shadow: 0 5px 0 #ffd05a, 0 9px 18px rgba(48, 101, 64, .15); font-size: 15px; font-weight: 800; }
@@ -369,6 +370,7 @@
         <div class="home-stage">
           <div class="home-art-frame">
             <img class="home-cover-art" src="./foodie-cover-art.png" alt="" aria-hidden="true">
+            <span class="home-cover-cleanup" aria-hidden="true"></span>
             <h1 class="sr-only" id="homeTitle">今天吃什麼？</h1>
             <button class="home-start-hitarea" id="startButton" type="button" aria-label="開始選擇"><span class="sr-only">開始選擇</span></button>
           </div>
