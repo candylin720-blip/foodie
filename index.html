@@ -205,11 +205,14 @@
     .page[hidden] { display: none !important; }
     body.home-active .shell { width: 100%; }
     body.home-active header, body.home-active footer { display: none; }
-    .home-screen { min-height: 100svh; display: grid; place-items: center; padding: 0; }
-    .home-stage { position: relative; width: min(100%, 100svh); aspect-ratio: 1268 / 1243; margin: 0 auto; overflow: visible; isolation: isolate; }
-    .home-cover-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
-    .home-center { position: absolute; z-index: 1; top: 34%; left: 50%; width: 68%; height: 36%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px 6%; border: 5px solid #fff; border-radius: 42% 45% 39% 44% / 32% 29% 34% 33%; background: rgba(255, 251, 239, .98); box-shadow: 0 16px 38px rgba(132, 71, 37, .12); text-align: center; transform: translateX(-50%); }
+    .home-screen { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0; }
+    .home-stage { position: relative; flex: none; width: min(100%, calc(100svh - 56px)); aspect-ratio: 1268 / 1243; margin: 0 auto; overflow: visible; isolation: isolate; }
+    .home-cover-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; clip-path: inset(0 0 9% 0); }
+    .home-center { position: absolute; z-index: 1; top: 34%; left: 50%; width: 68%; height: 36%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px 6%; isolation: isolate; text-align: center; transform: translateX(-50%); }
+    .home-cloud { position: absolute; z-index: -1; inset: -4% -5%; width: 110%; height: 108%; overflow: visible; filter: drop-shadow(0 14px 17px rgba(132, 71, 37, .13)); }
+    .cover-brand { display: none; }
     .home-screen .hero h1 { margin: 0; color: #d9342e; font-size: clamp(36px, 5vw, 64px); line-height: 1.15; letter-spacing: -.04em; text-shadow: 0 2px 0 rgba(255,255,255,.5); }
+    .home-screen .hero h1::after { display: block; width: 43%; height: 6px; margin: 8px auto 0; border-radius: 100%; background: var(--yellow); content: ""; transform: rotate(-2deg); }
     .home-action { width: 88%; margin: 0; text-align: center; }
     .home-start-button { width: 100%; min-height: 70px; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 13px 20px; border: 0; border-radius: 999px; color: white; background: var(--green); box-shadow: 0 9px 0 #ffc947, 0 16px 26px rgba(43, 103, 64, .22); text-align: center; transition: .18s ease; }
     .home-start-button:hover { background: var(--green-dark); transform: translateY(-2px); box-shadow: 0 11px 0 #ffc947, 0 20px 30px rgba(43, 103, 64, .22); }
@@ -217,7 +220,7 @@
     .home-start-button span { font-size: 28px; font-weight: 850; }
     .home-start-button .home-arrow { font-size: 30px; font-weight: 500; }
     .home-cover-art { user-select: none; pointer-events: none; }
-    .feedback-disclosure { position: absolute; z-index: 2; right: 5.5%; bottom: 2.2%; width: 89%; margin: 0; border: 1px solid rgba(227, 207, 174, .65); border-radius: 999px; background: rgba(255, 254, 249, .96); box-shadow: 0 7px 20px rgba(100, 64, 35, .06); }
+    .feedback-disclosure { position: relative; z-index: 2; flex: none; width: min(89%, 980px); margin: 0 auto 16px; border: 1px solid rgba(227, 207, 174, .8); border-radius: 999px; background: rgba(255, 254, 249, .98); box-shadow: 0 7px 20px rgba(100, 64, 35, .06); }
     .feedback-disclosure > summary { min-height: 52px; padding: 13px 24px; color: #39764f; cursor: pointer; font-size: clamp(12px, 1.35vw, 17px); font-weight: 800; list-style: disclosure-closed inside; }
     .feedback-disclosure[open] { border-radius: 24px; }
     .feedback-disclosure[open] > summary { border-bottom: 1px solid var(--line); }
@@ -287,12 +290,15 @@
       .shell { width: min(100% - 28px, 480px); }
       header { min-height: 68px; }
       body:not(.home-active) .shell { width: min(100% - 28px, 480px); }
-      body.home-active .home-stage { width: 100%; aspect-ratio: .92; }
-      body.home-active .home-center { top: 34%; width: 88%; height: 36%; gap: 12px; padding: 14px 7%; border-width: 4px; border-radius: 40% 43% 38% 42% / 31% 28% 32% 31%; }
-      body.home-active .home-screen .hero h1 { font-size: clamp(29px, 8.5vw, 38px); letter-spacing: -.06em; }
+      body.home-active .home-stage { width: 100%; height: calc(100svh - 52px); min-height: 460px; max-height: 760px; aspect-ratio: auto; }
+      body.home-active .home-center { top: 34%; width: 94%; height: 36%; gap: 14px; padding: 14px 7%; }
+      body.home-active .home-screen .hero h1 { font-size: clamp(29px, 8.5vw, 40px); letter-spacing: -.06em; }
       body.home-active .home-start-button { min-height: 54px; padding: 9px 13px; box-shadow: 0 6px 0 #ffc947, 0 11px 20px rgba(43, 103, 64, .2); }
       body.home-active .home-start-button strong { font-size: 17px; }
       body.home-active .home-start-button .home-arrow { font-size: 24px; }
+      body.home-active .cover-brand { position: absolute; z-index: 1; top: 2.5%; left: 3%; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 15px; color: var(--green); background: rgba(255, 248, 234, .98); box-shadow: 0 4px 13px rgba(114, 74, 37, .12); font-size: 16px; font-weight: 900; }
+      body.home-active .cover-brand .brand-mark { width: 29px; height: 29px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: var(--green); font-size: 16px; }
+      body.home-active .feedback-disclosure { width: calc(100% - 24px); margin: 0 auto 12px; border-radius: 999px; }
       body.home-active .feedback-disclosure > summary { min-height: 40px; padding: 8px 12px; font-size: 12px; }
       body.home-active .feedback-disclosure .feedback-panel { grid-template-columns: 1fr; gap: 12px; max-height: 58svh; padding: 16px; }
       .app-grid { gap: 14px; padding-bottom: 35px; }
@@ -374,7 +380,11 @@
       <section class="page home-screen" id="homeScreen" aria-labelledby="homeTitle">
         <div class="home-stage">
           <img class="home-cover-art" src="./foodie-cover-art.png" alt="" aria-hidden="true">
+          <div class="cover-brand" aria-hidden="true"><span class="brand-mark">✳</span><span>Foodie</span></div>
           <div class="home-center">
+            <svg class="home-cloud" viewBox="0 0 500 300" aria-hidden="true" focusable="false">
+              <path d="M107 58C83 33 100 4 134 12C157-2 184 2 199 27C219 0 256 0 275 25C299 7 336 12 347 42C382 23 421 43 411 78C449 76 469 110 448 138C469 167 449 199 418 203C423 234 391 257 359 239C336 271 295 274 268 249C238 277 197 270 180 245C148 263 111 244 117 214C81 212 62 182 82 153C55 130 61 93 88 79C80 68 91 59 107 58Z" fill="#fffaf0" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+            </svg>
             <section class="hero">
               <h1 id="homeTitle">今天吃什麼？</h1>
             </section>
@@ -382,8 +392,9 @@
               <button class="home-start-button" id="startButton" type="button"><strong>開始選擇</strong><span class="home-arrow" aria-hidden="true">→</span></button>
             </div>
           </div>
+        </div>
 
-          <details class="feedback-disclosure">
+        <details class="feedback-disclosure">
             <summary>想提供建議或回報問題？</summary>
             <section class="panel feedback-panel" aria-labelledby="feedbackTitle">
               <div class="feedback-copy">
@@ -413,8 +424,7 @@
                 </div>
               </form>
             </section>
-          </details>
-        </div>
+        </details>
       </section>
 
       <section class="page group-entry-screen" id="groupEntryScreen" aria-labelledby="groupEntryTitle" hidden>
